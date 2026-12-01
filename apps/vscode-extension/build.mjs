@@ -1,0 +1,11 @@
+import {build} from 'tsup';
+import {cp,stat,rm} from 'node:fs/promises';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=dirname(fileURLToPath(import.meta.url));
+const explorer=resolve(root,'../explorer/dist');
+if(!(await stat(resolve(explorer,'index.html')).catch(()=>null))?.isFile())throw new Error('Build the shared Explorer first with pnpm build.');
+await build({entry:[resolve(root,'src/extension.ts')],outDir:resolve(root,'dist'),outExtension:()=>({js:'.cjs'}),format:['cjs'],platform:'node',target:'node20',external:['vscode'],bundle:true,splitting:false,sourcemap:true,clean:true});
+await rm(resolve(root,'media/explorer'),{recursive:true,force:true});
+await cp(explorer,resolve(root,'media/explorer'),{recursive:true});
+process.stdout.write('Built the extension host and copied the shared Explorer. IDE installation/smoke testing remains required.\n');

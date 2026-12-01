@@ -1,0 +1,33 @@
+schema_version: "0.1"
+id: ENT-INTERVAL
+revision: 1
+name: Half-open interval
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies: []
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: entity
+type_name: Interval
+attributes:
+  - name: start
+    type: Int
+    unit: second
+  - name: end
+    type: Int
+    unit: second
+relationships: []
+identity_keys: []
+constraints:
+  - op: lt
+    args:
+      - op: var
+        name: start
+      - op: var
+        name: end

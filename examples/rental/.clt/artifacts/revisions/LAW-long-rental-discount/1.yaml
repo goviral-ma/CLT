@@ -1,0 +1,76 @@
+schema_version: "0.1"
+id: LAW-long-rental-discount
+revision: 1
+name: Proposed long-rental discount
+description: Proposed 10% discount after seven days. Fractional minor-unit rounding and policy
+  interactions remain unresolved; source currently implements base price.
+provenance:
+  actor_type: agent
+  actor_id: clt-example-author
+  created_at: 2026-11-29T22:35:17.086Z
+  source_refs: []
+dependencies:
+  - id: LAW-base-price
+    revision: 1
+    hash: sha256:fd3457489e179d66801b1bcf5e8bdd5d5f308fd1b3e04c6c788a90b67bcb1c91
+  - id: KNW-piecewise-price
+    revision: 1
+    hash: sha256:9813e9ea3ffa011feacebe297340d925ad03a9f4a59af88a8e1a37333c313c0e
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: law
+law_type: equation
+scope:
+  - pricing
+variables:
+  d:
+    type: Int
+    unit: day
+    minimum: 1
+  r:
+    type: Int
+    unit: MAD_minor/day
+    minimum: 0
+expression:
+  op: if
+  args:
+    - op: gt
+      args:
+        - op: var
+          name: d
+        - op: literal
+          type: Int
+          value: 7
+          unit: day
+    - op: mul
+      args:
+        - op: literal
+          type: Rational
+          value: 9/10
+        - op: mul
+          args:
+            - op: var
+              name: d
+            - op: var
+              name: r
+    - op: mul
+      args:
+        - op: var
+          name: d
+        - op: var
+          name: r
+result_type:
+  type: Rational
+  unit: MAD_minor
+assumption_refs:
+  - id: AXM-pricing-domain
+    revision: 1
+    hash: sha256:737121584a34711cf0092e1d15ecd70b7badf311817134fa6ab18aa41fe3f12b
+binding_refs: []
+intended_status: proposed
+verification_refs: []
+enforcement_mode: advisory
+effective_revision: 1

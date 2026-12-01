@@ -1,0 +1,57 @@
+schema_version: "0.1"
+id: KNW-queue-utilization
+revision: 1
+name: Idealized queue utilization
+provenance:
+  actor_type: import
+  actor_id: knowledge-package
+  created_at: 2026-11-29T22:35:16.106Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: knowledge
+domain:
+  - mathematics
+definitions:
+  - For an ideal M/M/1 queue, utilization rho is arrival rate divided by service rate; steady-state
+    analysis requires rho < 1.
+expression:
+  op: div
+  args:
+    - op: var
+      name: arrival
+    - op: var
+      name: service
+variables:
+  arrival:
+    type: Rational
+    unit: hour^-1
+    minimum: 0
+  service:
+    type: Rational
+    unit: hour^-1
+    minimum: 0
+assumptions:
+  - Service rate is strictly positive.
+  - Poisson arrivals, independent exponential service and one server.
+  - Infinite buffer and stationary rates.
+  - Steady-state formulas require arrival < service.
+proof_refs: []
+evidence_refs: []
+examples:
+  - arrival: 3
+    service: 4
+    utilization: 3/4
+applicability:
+  - Exploring idealized queues
+limitations:
+  - Symbolic division is unsupported by the initial SMT adapter.
+  - Real queues may violate every modeling assumption.
+license: UNLICENSED
+version: 0.1.0
+visibility: local
+source_provenance: []

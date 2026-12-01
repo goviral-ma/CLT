@@ -1,0 +1,68 @@
+schema_version: "0.1"
+id: KNW-capacity-bound
+revision: 2
+name: Sequential capacity bound
+provenance:
+  actor_type: import
+  actor_id: knowledge-package
+  created_at: 2026-11-29T22:35:16.098Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: knowledge
+domain:
+  - mathematics
+definitions:
+  - A compatible lossless steady-state sequential flow cannot exceed its smallest stage capacity.
+expression:
+  op: min
+  args:
+    - op: var
+      name: cut
+    - op: var
+      name: assembly
+    - op: var
+      name: quality
+    - op: var
+      name: pack
+variables:
+  cut:
+    type: Int
+    unit: item/day
+    minimum: 0
+  assembly:
+    type: Int
+    unit: item/day
+    minimum: 0
+  quality:
+    type: Int
+    unit: item/day
+    minimum: 0
+  pack:
+    type: Int
+    unit: item/day
+    minimum: 0
+assumptions:
+  - Compatible flow units.
+  - Steady state, no losses or downtime.
+  - Adequate demand and buffers.
+proof_refs: []
+evidence_refs: []
+examples:
+  - cut: 14000
+    assembly: 10000
+    quality: 12000
+    pack: 13000
+    bound: 10000
+applicability:
+  - Simplified production bottlenecks
+limitations:
+  - Does not predict transient flow, queues, yield or investment return.
+license: Apache-2.0
+version: 0.2.0
+visibility: local
+source_provenance: []

@@ -1,0 +1,24 @@
+schema_version: "0.1"
+id: AXM-BOUNDARY
+revision: 1
+name: Half-open boundary convention
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies: []
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: axiom
+statement: Intervals include their start and exclude their end.
+scope:
+  - Interval
+assumption_kind: mathematical
+validity_conditions:
+  - start < end
+evidence_refs: []
+adoption_status: proposed

@@ -1,0 +1,41 @@
+schema_version: "0.1"
+id: LAW-ORDER
+revision: 1
+name: Positive interval duration
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies:
+  - id: ENT-INTERVAL
+    revision: 1
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: law
+law_type: invariant
+scope:
+  - Interval
+variables:
+  start:
+    type: Int
+    unit: second
+  end:
+    type: Int
+    unit: second
+expression:
+  op: lt
+  args:
+    - op: var
+      name: start
+    - op: var
+      name: end
+assumption_refs: []
+binding_refs: []
+intended_status: proposed
+verification_refs: []
+enforcement_mode: check
+effective_revision: 1

@@ -1,0 +1,167 @@
+{
+  "$ref": "#/definitions/dna",
+  "definitions": {
+    "dna": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "revision": {
+          "type": "integer",
+          "exclusiveMinimum": true,
+          "minimum": 0
+        },
+        "identity": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "purpose": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "boundaries": {
+              "$ref": "#/definitions/dna/properties/identity/properties/scope"
+            }
+          },
+          "required": [
+            "project_id",
+            "name",
+            "purpose",
+            "scope",
+            "boundaries"
+          ],
+          "additionalProperties": false
+        },
+        "ontology_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/definitions/dna/properties/identity/properties/project_id"
+              },
+              "revision": {
+                "type": "integer",
+                "exclusiveMinimum": true,
+                "minimum": 0
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              },
+              "namespace": {
+                "$ref": "#/definitions/dna/properties/identity/properties/project_id"
+              },
+              "package_version": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "revision"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "axiom_refs": {
+          "$ref": "#/definitions/dna/properties/ontology_refs"
+        },
+        "law_refs": {
+          "$ref": "#/definitions/dna/properties/ontology_refs"
+        },
+        "state_refs": {
+          "$ref": "#/definitions/dna/properties/ontology_refs"
+        },
+        "transformation_refs": {
+          "$ref": "#/definitions/dna/properties/ontology_refs"
+        },
+        "objective_refs": {
+          "$ref": "#/definitions/dna/properties/ontology_refs"
+        },
+        "proof_refs": {
+          "$ref": "#/definitions/dna/properties/ontology_refs"
+        },
+        "knowledge_refs": {
+          "$ref": "#/definitions/dna/properties/ontology_refs"
+        },
+        "binding_refs": {
+          "$ref": "#/definitions/dna/properties/ontology_refs"
+        },
+        "current_evolution_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/dna/properties/ontology_refs/items"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extensions": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/dna/properties/extensions/additionalProperties"
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/definitions/dna/properties/extensions/additionalProperties"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "revision",
+        "identity",
+        "ontology_refs",
+        "axiom_refs",
+        "law_refs",
+        "state_refs",
+        "transformation_refs",
+        "objective_refs",
+        "proof_refs",
+        "knowledge_refs",
+        "binding_refs",
+        "current_evolution_ref"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clt.local/specification/0.1/dna.schema.json"
+}

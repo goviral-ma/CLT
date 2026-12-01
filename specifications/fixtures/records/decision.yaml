@@ -1,0 +1,32 @@
+schema_version: "0.1"
+id: DEC-BOUNDARY
+revision: 1
+name: Adopt half-open intervals for review
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies: []
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: decision
+question: Which interval boundary convention should the model use?
+selected_option: Propose [start,end) for review
+considered_options: []
+applied_laws:
+  - id: LAW-ORDER
+    revision: 1
+    hash: sha256:e7ba39c03183b4d594d01753fb5c574cc9b6567f3b5fe403bdf0af33b34bd8b6
+explicit_deductions:
+  - A shared endpoint need not be treated as positive-duration overlap under this convention.
+assumptions:
+  - The final application uses this same boundary convention
+evidence_refs: []
+uncertainties:
+  - Implementation is not bound or verified
+authority: fixture-author (declared)
+execution_event_refs: []

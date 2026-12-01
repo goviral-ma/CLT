@@ -1,0 +1,56 @@
+schema_version: "0.1"
+id: KNW-boolean-restriction
+revision: 2
+name: Restrictive predicate composition
+provenance:
+  actor_type: import
+  actor_id: knowledge-package
+  created_at: 2026-11-29T22:35:16.053Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: knowledge
+domain:
+  - mathematics
+definitions:
+  - Adding a conjunct cannot expand the accepted set when the original predicate is unchanged.
+expression:
+  op: implies
+  args:
+    - op: and
+      args:
+        - op: var
+          name: A
+        - op: var
+          name: C
+    - op: var
+      name: A
+variables:
+  A:
+    type: Bool
+  C:
+    type: Bool
+assumptions:
+  - The original predicate A is unchanged.
+  - Both predicates use the same inputs and classical Boolean semantics.
+proof_refs: []
+evidence_refs: []
+examples:
+  - A: true
+    C: false
+    restricted: false
+applicability:
+  - Permission guards
+  - Eligibility rules
+  - Safety interlocks
+limitations:
+  - Does not establish correctness of A or C.
+  - Does not establish fairness, fraud detection or physical safety.
+license: Apache-2.0
+version: 0.2.0
+visibility: local
+source_provenance: []

@@ -1,0 +1,20 @@
+schema_version: "0.1"
+revision: 1
+identity:
+  project_id: 12194a45-458a-42d3-aae0-313bf625c507
+  name: Hospital Scheduling
+  purpose: Reuse interval constraints for operating-room scheduling.
+  scope:
+    - hospital
+  boundaries:
+    - Local hypothetical example; no production actions or personal data.
+ontology_refs: []
+axiom_refs: []
+law_refs: []
+state_refs: []
+transformation_refs: []
+objective_refs: []
+proof_refs: []
+knowledge_refs: []
+binding_refs: []
+current_evolution_ref: null

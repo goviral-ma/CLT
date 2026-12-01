@@ -1,0 +1,28 @@
+schema_version: "0.1"
+id: BND-INTERVAL
+revision: 1
+name: Unresolved interval implementation
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies: []
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: binding
+subject_ref:
+  id: LAW-ORDER
+  revision: 1
+language: typescript
+relative_path: src/interval.ts
+qualified_symbol: isPositiveInterval
+signature: "(start: number, end: number) => boolean"
+stable_symbol_id: BND-INTERVAL
+source_hash: sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a
+binding_kind: implements
+confidence: 0
+resolution_status: missing

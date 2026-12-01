@@ -1,0 +1,48 @@
+schema_version: "0.1"
+id: KNW-INTERVAL
+revision: 1
+name: Positive half-open intervals
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies: []
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: knowledge
+domain:
+  - intervals
+definitions:
+  - An interval [start,end) is nonempty when start < end.
+expression:
+  op: lt
+  args:
+    - op: var
+      name: start
+    - op: var
+      name: end
+variables:
+  start:
+    type: Int
+    unit: second
+  end:
+    type: Int
+    unit: second
+assumptions:
+  - Both endpoints use the same clock and unit
+proof_refs: []
+evidence_refs: []
+examples: []
+applicability:
+  - Exclusive resource allocation
+limitations:
+  - This definition does not prove concurrency safety
+license: Apache-2.0
+version: 0.1.0
+visibility: local
+source_provenance:
+  - CLT specification fixture; no external proof claim

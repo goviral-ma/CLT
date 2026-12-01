@@ -1,0 +1,70 @@
+schema_version: "0.1"
+id: KNW-conservation
+revision: 1
+name: Conservation accounting identity
+provenance:
+  actor_type: import
+  actor_id: knowledge-package
+  created_at: 2026-11-29T22:35:16.093Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: knowledge
+domain:
+  - mathematics
+definitions:
+  - Closing quantity equals opening quantity plus inflow minus outflow when no unmodeled sources or
+    sinks exist.
+expression:
+  op: eq
+  args:
+    - op: var
+      name: closing
+    - op: sub
+      args:
+        - op: add
+          args:
+            - op: var
+              name: opening
+            - op: var
+              name: inflow
+        - op: var
+          name: outflow
+variables:
+  opening:
+    type: Rational
+    unit: quantity
+  inflow:
+    type: Rational
+    unit: quantity
+  outflow:
+    type: Rational
+    unit: quantity
+  closing:
+    type: Rational
+    unit: quantity
+assumptions:
+  - All quantities have the same unit.
+  - The accounting boundary and period are fixed.
+  - Every source, sink and transformation loss is modeled.
+proof_refs: []
+evidence_refs: []
+examples:
+  - opening: 10
+    inflow: 5
+    outflow: 3
+    closing: 12
+applicability:
+  - Inventory
+  - Material flow
+  - Energy accounting
+limitations:
+  - An accounting equation is not evidence that sensors or ledgers are accurate.
+license: UNLICENSED
+version: 0.1.0
+visibility: local
+source_provenance: []

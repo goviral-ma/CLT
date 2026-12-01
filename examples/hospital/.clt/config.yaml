@@ -1,0 +1,23 @@
+schema_version: "0.1"
+project_id: 12194a45-458a-42d3-aae0-313bf625c507
+include:
+  - "**/*"
+exclude:
+  - node_modules/**
+  - .git/**
+  - dist/**
+  - .clt/.local/**
+  - .env
+  - .env.*
+language_adapters:
+  - typescript
+verification_profiles: {}
+trusted_commands: {}
+local_access:
+  host: 127.0.0.1
+network_opt_in: false
+retention: {}
+context_budgets:
+  default_tokens: 4000
+approval_policy:
+  auto_finalize: false

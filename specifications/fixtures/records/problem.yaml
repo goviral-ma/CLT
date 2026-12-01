@@ -1,0 +1,41 @@
+schema_version: "0.1"
+id: PRB-RESERVATION
+revision: 1
+name: Prevent invalid reservation duration
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies: []
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: problem
+original_request: Reject reservations whose end is not after their start.
+goal: Every accepted reservation has positive duration.
+scope:
+  - Interval
+known_entities: []
+inputs:
+  start:
+    type: Int
+    unit: second
+  end:
+    type: Int
+    unit: second
+outputs: {}
+assumptions: []
+unknowns:
+  - Reservation persistence adapter
+relevant_knowledge_refs: []
+proposed_law_refs:
+  - id: LAW-ORDER
+    revision: 1
+acceptance_criteria:
+  - Adjacent valid intervals remain eligible
+  - Zero and negative duration are rejected
+owner: fixture-author
+problem_status: proposed

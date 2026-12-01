@@ -1,0 +1,275 @@
+{
+  "$ref": "#/definitions/binding",
+  "definitions": {
+    "binding": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+        },
+        "revision": {
+          "type": "integer",
+          "exclusiveMinimum": true,
+          "minimum": 0
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "description": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "actor_type": {
+              "type": "string",
+              "enum": [
+                "human",
+                "agent",
+                "engine",
+                "import",
+                "unknown"
+              ]
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "source_refs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/binding/properties/id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "hash": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  "namespace": {
+                    "$ref": "#/definitions/binding/properties/id"
+                  },
+                  "package_version": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "revision"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "authenticated_principal": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "actor_type",
+            "actor_id",
+            "created_at",
+            "source_refs"
+          ],
+          "additionalProperties": false
+        },
+        "dependencies": {
+          "$ref": "#/definitions/binding/properties/provenance/properties/source_refs"
+        },
+        "status": {
+          "type": "object",
+          "properties": {
+            "origin": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "human_declared",
+                "agent_proposed",
+                "imported"
+              ]
+            },
+            "adoption": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "confirmed",
+                "rejected",
+                "retired"
+              ]
+            },
+            "binding": {
+              "type": "string",
+              "enum": [
+                "resolved",
+                "ambiguous",
+                "missing",
+                "stale"
+              ]
+            },
+            "evidence": {
+              "type": "string",
+              "enum": [
+                "unverified",
+                "tested",
+                "proven_in_model",
+                "failed",
+                "unknown",
+                "stale"
+              ]
+            },
+            "implementation_conformance": {
+              "type": "string",
+              "enum": [
+                "unknown",
+                "supported_by_tests",
+                "verified_for_scope",
+                "contradicted"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "extensions": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/binding/properties/extensions/additionalProperties"
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/definitions/binding/properties/extensions/additionalProperties"
+                }
+              }
+            ]
+          }
+        },
+        "kind": {
+          "type": "string",
+          "const": "binding"
+        },
+        "subject_ref": {
+          "$ref": "#/definitions/binding/properties/provenance/properties/source_refs/items"
+        },
+        "language": {
+          "type": "string"
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qualified_symbol": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "stable_symbol_id": {
+          "type": "string"
+        },
+        "source_span_hint": {
+          "type": "object",
+          "properties": {
+            "start_line": {
+              "type": "integer",
+              "exclusiveMinimum": true,
+              "minimum": 0
+            },
+            "end_line": {
+              "type": "integer",
+              "exclusiveMinimum": true,
+              "minimum": 0
+            }
+          },
+          "required": [
+            "start_line",
+            "end_line"
+          ],
+          "additionalProperties": false
+        },
+        "source_hash": {
+          "$ref": "#/definitions/binding/properties/provenance/properties/source_refs/items/properties/hash"
+        },
+        "binding_kind": {
+          "type": "string",
+          "enum": [
+            "implements",
+            "reads",
+            "writes",
+            "tests",
+            "observes"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "resolution_status": {
+          "type": "string",
+          "enum": [
+            "resolved",
+            "ambiguous",
+            "missing",
+            "stale"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "revision",
+        "name",
+        "provenance",
+        "dependencies",
+        "kind",
+        "subject_ref",
+        "language",
+        "relative_path",
+        "qualified_symbol",
+        "signature",
+        "stable_symbol_id",
+        "source_hash",
+        "binding_kind",
+        "confidence",
+        "resolution_status"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clt.local/specification/0.1/binding.schema.json"
+}

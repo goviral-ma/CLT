@@ -1,0 +1,61 @@
+schema_version: "0.1"
+id: OBJ-discount-ceiling
+revision: 1
+name: Keep the proposal below base price
+description: A model objective under the pricing domain; not a computed optimum.
+provenance:
+  actor_type: agent
+  actor_id: clt-example-author
+  created_at: 2026-11-29T22:35:17.594Z
+  source_refs: []
+dependencies:
+  - id: LAW-long-rental-discount
+    revision: 1
+    hash: sha256:9f01e99d550c0df9930540f8ebfe36e57326a25eca90d48d02b7db34a1252378
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: objective
+direction: satisfy
+expression:
+  op: le
+  args:
+    - op: if
+      args:
+        - op: gt
+          args:
+            - op: var
+              name: d
+            - op: literal
+              type: Int
+              value: 7
+              unit: day
+        - op: mul
+          args:
+            - op: literal
+              type: Rational
+              value: 9/10
+            - op: mul
+              args:
+                - op: var
+                  name: d
+                - op: var
+                  name: r
+        - op: mul
+          args:
+            - op: var
+              name: d
+            - op: var
+              name: r
+    - op: mul
+      args:
+        - op: var
+          name: d
+        - op: var
+          name: r
+priority: 0
+hard_constraint_refs: []
+tradeoff_policy: A proposed objective cannot override mandatory rules.
+owner: example-maintainer

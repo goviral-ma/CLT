@@ -1,0 +1,22 @@
+import { afterEach, expect, it } from 'vitest';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { Engine, ProjectStore, createServer } from '@clt/core';
+let shutdown:(()=>Promise<void>)|undefined;let root:string|undefined;
+afterEach(async()=>{await shutdown?.();if(root)await rm(root,{recursive:true,force:true});});
+it('detects an ordinary saved edit, publishes it through authenticated WebSocket, and replays after reconnect',async()=>{
+  root=await mkdtemp(join(tmpdir(),'clt-live-'));await writeFile(join(root,'model.ts'),'export const capacity = 10;\n');await new ProjectStore(root).initialize();const engine=await Engine.open(root,{watch:true});const server=await createServer(engine);shutdown=server.close;const {address,token}=await server.listen();
+  const handshake=await fetch(`${address}/v1/session`,{method:'POST',headers:{authorization:`Bearer ${token}`}});expect(handshake.ok).toBe(true);const cookie=handshake.headers.get('set-cookie')!.split(';')[0]!;
+  const {WebSocket}=await import('ws');
+  const after=engine.journal.lastSeq;
+  const ws=new WebSocket(address.replace('http:','ws:')+`/v1/events?after=${after}`,{headers:{cookie,origin:address}});
+  await new Promise<void>((resolve,reject)=>{ws.once('open',resolve);ws.once('error',reject);});
+  const saved=new Promise<{seq:number;event_id:string}>((resolve,reject)=>{const timeout=setTimeout(()=>reject(new Error('Watcher did not deliver saved edit')),8000);ws.on('message',data=>{const event=JSON.parse(data.toString());if(event.type==='file.changed'&&event.payload.path==='model.ts'){clearTimeout(timeout);resolve(event);}});});
+  await writeFile(join(root,'model.ts'),'export const capacity = 12;\n');const event=await saved;expect(event.seq).toBeGreaterThan(after);ws.close();
+  await new Promise<void>(resolve=>ws.once('close',()=>resolve()));
+  const replay=new WebSocket(address.replace('http:','ws:')+`/v1/events?after=${after}`,{headers:{cookie,origin:address}});
+  const delivered=await new Promise<{event_id:string}>((resolve,reject)=>{const timeout=setTimeout(()=>reject(new Error('Replay timeout')),5000);replay.on('error',reject);replay.on('message',data=>{const item=JSON.parse(data.toString());if(item.event_id===event.event_id){clearTimeout(timeout);resolve(item);}});});
+  expect(delivered.event_id).toBe(event.event_id);replay.close();await new Promise<void>(resolve=>replay.once('close',()=>resolve()));
+  await engine.scan();expect(engine.objects.some(o=>o.kind==='evolution'&&o.state==='finalized'&&String(o.intent).includes('Unclassified'))).toBe(true);
+});

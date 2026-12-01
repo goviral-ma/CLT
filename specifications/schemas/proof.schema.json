@@ -1,0 +1,761 @@
+{
+  "$ref": "#/definitions/proof",
+  "definitions": {
+    "proof": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+        },
+        "revision": {
+          "type": "integer",
+          "exclusiveMinimum": true,
+          "minimum": 0
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "description": {
+          "type": "string"
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "actor_type": {
+              "type": "string",
+              "enum": [
+                "human",
+                "agent",
+                "engine",
+                "import",
+                "unknown"
+              ]
+            },
+            "actor_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "source_refs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/proof/properties/id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "hash": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  "namespace": {
+                    "$ref": "#/definitions/proof/properties/id"
+                  },
+                  "package_version": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "revision"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "authenticated_principal": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "actor_type",
+            "actor_id",
+            "created_at",
+            "source_refs"
+          ],
+          "additionalProperties": false
+        },
+        "dependencies": {
+          "$ref": "#/definitions/proof/properties/provenance/properties/source_refs"
+        },
+        "status": {
+          "type": "object",
+          "properties": {
+            "origin": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "human_declared",
+                "agent_proposed",
+                "imported"
+              ]
+            },
+            "adoption": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "confirmed",
+                "rejected",
+                "retired"
+              ]
+            },
+            "binding": {
+              "type": "string",
+              "enum": [
+                "resolved",
+                "ambiguous",
+                "missing",
+                "stale"
+              ]
+            },
+            "evidence": {
+              "type": "string",
+              "enum": [
+                "unverified",
+                "tested",
+                "proven_in_model",
+                "failed",
+                "unknown",
+                "stale"
+              ]
+            },
+            "implementation_conformance": {
+              "type": "string",
+              "enum": [
+                "unknown",
+                "supported_by_tests",
+                "verified_for_scope",
+                "contradicted"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "extensions": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/proof/properties/extensions/additionalProperties"
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/definitions/proof/properties/extensions/additionalProperties"
+                }
+              }
+            ]
+          }
+        },
+        "kind": {
+          "type": "string",
+          "const": "proof"
+        },
+        "claim": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "literal"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "Bool"
+                    },
+                    "value": {
+                      "type": "boolean"
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "type",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "literal"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "Int"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^-?\\d+$"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "type",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "literal"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "Rational"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^-?\\d+(?:\\/-?[1-9]\\d*|\\.\\d+)?$"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "type",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "literal"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "String"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "type",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "literal"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "Decimal",
+                        "Enum",
+                        "Time",
+                        "Duration",
+                        "Quantity",
+                        "Set",
+                        "Record",
+                        "Relation"
+                      ]
+                    },
+                    "value": {
+                      "$ref": "#/definitions/proof/properties/extensions/additionalProperties"
+                    },
+                    "unit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "type",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "var"
+                    },
+                    "name": {
+                      "$ref": "#/definitions/proof/properties/id"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "ref"
+                    },
+                    "ref": {
+                      "$ref": "#/definitions/proof/properties/provenance/properties/source_refs/items"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "add",
+                        "mul",
+                        "and",
+                        "or",
+                        "min",
+                        "max"
+                      ]
+                    },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/proof/properties/claim/anyOf/1"
+                      },
+                      "minItems": 2,
+                      "maxItems": 100
+                    },
+                    "result_type": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "Bool",
+                            "Int",
+                            "Rational",
+                            "Decimal",
+                            "String",
+                            "Enum",
+                            "Time",
+                            "Duration",
+                            "Quantity",
+                            "Set",
+                            "Record",
+                            "Relation"
+                          ]
+                        },
+                        "unit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "minimum": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "maximum": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "nullable": {
+                          "type": "boolean"
+                        },
+                        "domain": {
+                          "$ref": "#/definitions/proof/properties/extensions/additionalProperties"
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              }
+                            ]
+                          }
+                        },
+                        "element_type": {
+                          "$ref": "#/definitions/proof/properties/claim/anyOf/1/anyOf/7/properties/result_type/properties/type"
+                        },
+                        "scale": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "rounding": {
+                          "type": "string",
+                          "enum": [
+                            "half_even",
+                            "half_up",
+                            "floor",
+                            "ceil",
+                            "truncate"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "sub",
+                        "div",
+                        "eq",
+                        "ne",
+                        "lt",
+                        "le",
+                        "gt",
+                        "ge",
+                        "implies",
+                        "in"
+                      ]
+                    },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/proof/properties/claim/anyOf/1"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "result_type": {
+                      "$ref": "#/definitions/proof/properties/claim/anyOf/1/anyOf/7/properties/result_type"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "not"
+                    },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/proof/properties/claim/anyOf/1"
+                      },
+                      "minItems": 1,
+                      "maxItems": 1
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "if"
+                    },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/proof/properties/claim/anyOf/1"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "result_type": {
+                      "$ref": "#/definitions/proof/properties/claim/anyOf/1/anyOf/7/properties/result_type"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "forall",
+                        "exists"
+                      ]
+                    },
+                    "variable": {
+                      "$ref": "#/definitions/proof/properties/id"
+                    },
+                    "domain": {
+                      "$ref": "#/definitions/proof/properties/claim/anyOf/1"
+                    },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/proof/properties/claim/anyOf/1"
+                      },
+                      "minItems": 1,
+                      "maxItems": 1
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "variable",
+                    "domain",
+                    "args"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "call"
+                    },
+                    "name": {
+                      "$ref": "#/definitions/proof/properties/id"
+                    },
+                    "args": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/proof/properties/claim/anyOf/1"
+                      },
+                      "minItems": 0,
+                      "maxItems": 100
+                    },
+                    "result_type": {
+                      "$ref": "#/definitions/proof/properties/claim/anyOf/1/anyOf/7/properties/result_type"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "name",
+                    "args",
+                    "result_type"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          ]
+        },
+        "subject_refs": {
+          "$ref": "#/definitions/proof/properties/provenance/properties/source_refs"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/definitions/proof/properties/provenance/properties/source_refs/items"
+              },
+              {
+                "$ref": "#/definitions/proof/properties/claim/anyOf/1"
+              }
+            ]
+          }
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "proof",
+            "solver_result",
+            "test",
+            "inspection",
+            "simulation",
+            "empirical",
+            "evaluation"
+          ]
+        },
+        "backend": {
+          "type": "string"
+        },
+        "backend_version": {
+          "type": "string"
+        },
+        "input_hashes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/proof/properties/provenance/properties/source_refs/items/properties/hash"
+          }
+        },
+        "artifact_hashes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/proof/properties/provenance/properties/source_refs/items/properties/hash"
+          }
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/definitions/proof/properties/extensions/additionalProperties"
+              }
+            }
+          ]
+        },
+        "checked_at": {
+          "$ref": "#/definitions/proof/properties/provenance/properties/created_at"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "implementation_scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "replay_instructions": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "revision",
+        "name",
+        "provenance",
+        "dependencies",
+        "kind",
+        "claim",
+        "subject_refs",
+        "assumptions",
+        "method",
+        "backend",
+        "backend_version",
+        "input_hashes",
+        "artifact_hashes",
+        "result",
+        "checked_at",
+        "limitations",
+        "implementation_scope",
+        "replay_instructions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clt.local/specification/0.1/proof.schema.json"
+}

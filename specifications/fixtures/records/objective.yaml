@@ -1,0 +1,31 @@
+schema_version: "0.1"
+id: OBJ-DURATION
+revision: 1
+name: Minimize reserved duration
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies: []
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: objective
+direction: minimize
+expression:
+  op: sub
+  args:
+    - op: var
+      name: end
+    - op: var
+      name: start
+units: second
+priority: 0
+hard_constraint_refs:
+  - id: LAW-ORDER
+    revision: 1
+tradeoff_policy: Positive duration remains mandatory
+owner: fixture-author

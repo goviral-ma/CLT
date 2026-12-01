@@ -1,0 +1,11 @@
+import { afterEach, expect, it } from 'vitest';
+import { mkdtemp, readdir, readFile, writeFile, unlink, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { canonicalHash, createObject, stringifyYaml } from '@clt/spec';
+import { Engine, ProjectStore } from '@clt/core';
+const roots:string[]=[];const engines:Engine[]=[];
+afterEach(async()=>{for(const e of engines.splice(0))await e.close();for(const root of roots.splice(0))await rm(root,{recursive:true,force:true});});
+async function prepared(){const root=await mkdtemp(join(tmpdir(),'clt-recovery-'));roots.push(root);const store=new ProjectStore(root);const dna=await store.initialize();const law=createObject('law','LAW-recovery','Recovered record');await store.applyBatch([{object:law,expected:{expectedRevision:0}}],{dna:{...dna,revision:2,law_refs:[{id:law.id,revision:1,hash:canonicalHash(law)}]},expected:{expectedRevision:1}});const files=await readdir(join(root,'.clt/artifacts/transactions'));const manifest=files.find(p=>p.endsWith('.json'))!;const transaction=JSON.parse(await readFile(join(root,'.clt/artifacts/transactions',manifest),'utf8')) as {writes:{path:string}[]};const lawPath=transaction.writes.find(w=>w.path.startsWith('.clt/laws/'))!.path;await unlink(join(root,'.clt/artifacts/transactions',manifest.replace('.json','.complete')));return {root,store,law,lawPath};}
+it('rolls forward an interrupted multi-file transaction from immutable artifacts before indexing',async()=>{const {root,lawPath}=await prepared();await unlink(join(root,lawPath));const engine=await Engine.open(root,{watch:false});engines.push(engine);expect(engine.objects.some(o=>o.id==='LAW-recovery')).toBe(true);expect(engine.diagnostics).toEqual([]);expect(engine.dna.law_refs[0]?.id).toBe('LAW-recovery');});
+it('preserves a human edit conflicting with transaction recovery and reports the conflict',async()=>{const {root,law,lawPath}=await prepared();const human={...law,name:'Human edit while engine was stopped'};await writeFile(join(root,lawPath),stringifyYaml(human));await expect(Engine.open(root,{watch:false})).rejects.toThrow(/human edit conflicts/);expect(await readFile(join(root,lawPath),'utf8')).toContain('Human edit while engine was stopped');});

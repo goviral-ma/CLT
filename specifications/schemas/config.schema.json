@@ -1,0 +1,162 @@
+{
+  "$ref": "#/definitions/config",
+  "definitions": {
+    "config": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/*"
+          ]
+        },
+        "exclude": {
+          "$ref": "#/definitions/config/properties/include",
+          "default": [
+            "node_modules/**",
+            ".git/**",
+            "dist/**",
+            ".clt/.local/**",
+            ".env",
+            ".env.*"
+          ]
+        },
+        "language_adapters": {
+          "$ref": "#/definitions/config/properties/include",
+          "default": [
+            "typescript"
+          ]
+        },
+        "verification_profiles": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/config/properties/verification_profiles/additionalProperties"
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/definitions/config/properties/verification_profiles/additionalProperties"
+                }
+              }
+            ]
+          },
+          "default": {}
+        },
+        "trusted_commands": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/config/properties/verification_profiles/additionalProperties"
+          },
+          "default": {}
+        },
+        "local_access": {
+          "type": "object",
+          "properties": {
+            "host": {
+              "type": "string",
+              "const": "127.0.0.1"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "allowed_origins": {
+              "$ref": "#/definitions/config/properties/include"
+            }
+          },
+          "required": [
+            "host"
+          ],
+          "additionalProperties": false,
+          "default": {
+            "host": "127.0.0.1"
+          }
+        },
+        "network_opt_in": {
+          "type": "boolean",
+          "default": false
+        },
+        "retention": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/config/properties/verification_profiles/additionalProperties"
+          },
+          "default": {}
+        },
+        "context_budgets": {
+          "type": "object",
+          "properties": {
+            "default_tokens": {
+              "type": "integer",
+              "minimum": 128,
+              "maximum": 100000
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 128,
+              "maximum": 100000
+            }
+          },
+          "required": [
+            "default_tokens"
+          ],
+          "additionalProperties": false,
+          "default": {
+            "default_tokens": 4000
+          }
+        },
+        "approval_policy": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/config/properties/verification_profiles/additionalProperties"
+          },
+          "default": {
+            "auto_finalize": false
+          }
+        },
+        "extensions": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/config/properties/verification_profiles/additionalProperties"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "project_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clt.local/specification/0.1/config.schema.json"
+}

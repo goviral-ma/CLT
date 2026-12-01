@@ -1,0 +1,38 @@
+schema_version: "0.1"
+id: EVO-INTERVAL
+revision: 1
+name: Propose positive-duration model
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies: []
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: evolution
+parent_refs: []
+actor:
+  type: human
+  id: fixture-author
+intent: Represent interval validity before implementing reservations.
+problem_ref: null
+state: proposed
+base_source_ref: null
+result_source_ref: null
+base_dna_hash: sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a
+result_dna_hash: null
+semantic_changes: []
+code_changes: []
+affected_refs: []
+decisions: []
+evidence: []
+unresolved:
+  - No implementation source or verification is attached
+approval_refs: []
+timestamps:
+  created_at: 2026-11-29T12:00:00Z
+  updated_at: 2026-11-29T12:00:00Z

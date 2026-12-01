@@ -1,0 +1,35 @@
+schema_version: "0.1"
+id: PRF-REVIEW
+revision: 1
+name: Unperformed interval review
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies: []
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: proof
+claim: Every accepted interval has positive duration.
+subject_refs:
+  - id: LAW-ORDER
+    revision: 1
+    hash: sha256:e7ba39c03183b4d594d01753fb5c574cc9b6567f3b5fe403bdf0af33b34bd8b6
+assumptions: []
+method: inspection
+backend: none
+backend_version: none
+input_hashes:
+  LAW-ORDER: sha256:e7ba39c03183b4d594d01753fb5c574cc9b6567f3b5fe403bdf0af33b34bd8b6
+artifact_hashes: []
+result:
+  status: unknown
+checked_at: 2026-11-29T12:00:00Z
+limitations:
+  - This fixture is not executed verification evidence
+implementation_scope: []
+replay_instructions: Run supported verification against the actual binding before making a claim.

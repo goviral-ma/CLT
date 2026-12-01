@@ -1,0 +1,22 @@
+{
+  "name": "clt-desktop",
+  "productName": "CLT",
+  "version": "0.1.4",
+  "description": "Understand and evolve software with local formal knowledge.",
+  "author": "CLT contributors",
+  "private": true,
+  "license": "Apache-2.0",
+  "main": "dist/main.cjs",
+  "config": {
+    "forge": "./forge.config.cjs"
+  },
+  "scripts": {
+    "start": "electron .",
+    "package": "electron-forge package",
+    "make": "electron-forge make"
+  },
+  "devDependencies": {
+    "electron": "45.5.0"
+  },
+  "type": "module"
+}

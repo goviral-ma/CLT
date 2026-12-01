@@ -1,0 +1,74 @@
+schema_version: "0.1"
+id: KNW-resource-exclusivity
+revision: 2
+name: Exclusive resource allocation
+provenance:
+  actor_type: import
+  actor_id: knowledge-package
+  created_at: 2026-11-29T22:35:16.104Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: knowledge
+domain:
+  - mathematics
+definitions:
+  - Two active allocations for one exclusive resource must be disjoint. Reuse requires validating
+    the receiving resource and transaction semantics.
+expression:
+  op: or
+  args:
+    - op: le
+      args:
+        - op: var
+          name: e1
+        - op: var
+          name: s2
+    - op: le
+      args:
+        - op: var
+          name: e2
+        - op: var
+          name: s1
+variables:
+  s1:
+    type: Int
+    unit: second
+  e1:
+    type: Int
+    unit: second
+  s2:
+    type: Int
+    unit: second
+  e2:
+    type: Int
+    unit: second
+assumptions:
+  - The resource is the same and has capacity one.
+  - Intervals are positive and half-open.
+  - Check-and-reserve is atomic.
+proof_refs: []
+evidence_refs: []
+examples:
+  - first:
+      - 0
+      - 10
+    second:
+      - 10
+      - 20
+    valid: true
+applicability:
+  - Car booking
+  - Operating rooms
+  - Machine time slots
+limitations:
+  - This predicate is a requirement, not a proof that every allocation satisfies it.
+  - Database exclusion/locking needs separate implementation evidence.
+license: Apache-2.0
+version: 0.2.0
+visibility: local
+source_provenance: []

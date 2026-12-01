@@ -1,0 +1,39 @@
+schema_version: "0.1"
+id: DEC-rounding-pending
+revision: 1
+name: Keep discount implementation pending
+provenance:
+  actor_type: agent
+  actor_id: clt-example-author
+  created_at: 2026-11-29T22:35:18.019Z
+  source_refs: []
+dependencies:
+  - id: PRB-rental-discount
+    revision: 1
+    hash: sha256:d5c8fa5e98ca89b2bff78a6536bd18a2280a15e31d69dccd47301fe77488ea75
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: decision
+question: Can the proposed discount be treated as implemented?
+selected_option: Keep source at the base formula until rounding and policy interactions are specified.
+considered_options: []
+applied_laws:
+  - id: LAW-base-price
+    revision: 1
+    hash: sha256:fd3457489e179d66801b1bcf5e8bdd5d5f308fd1b3e04c6c788a90b67bcb1c91
+  - id: LAW-long-rental-discount
+    revision: 1
+    hash: sha256:9f01e99d550c0df9930540f8ebfe36e57326a25eca90d48d02b7db34a1252378
+explicit_deductions:
+  - The exact rational 9/10 can produce fractional minor units; a currency rounding policy is
+    required before a bigint implementation can match it.
+assumptions:
+  - Minor currency units are integral.
+evidence_refs: []
+uncertainties:
+  - Rounding and policy interactions remain open.
+authority: example author; no production authority
+execution_event_refs: []

@@ -1,0 +1,60 @@
+{
+  "$ref": "#/definitions/status",
+  "definitions": {
+    "status": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "string",
+          "enum": [
+            "observed",
+            "human_declared",
+            "agent_proposed",
+            "imported"
+          ]
+        },
+        "adoption": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "confirmed",
+            "rejected",
+            "retired"
+          ]
+        },
+        "binding": {
+          "type": "string",
+          "enum": [
+            "resolved",
+            "ambiguous",
+            "missing",
+            "stale"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "tested",
+            "proven_in_model",
+            "failed",
+            "unknown",
+            "stale"
+          ]
+        },
+        "implementation_conformance": {
+          "type": "string",
+          "enum": [
+            "unknown",
+            "supported_by_tests",
+            "verified_for_scope",
+            "contradicted"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clt.local/specification/0.1/status.schema.json"
+}

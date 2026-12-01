@@ -1,0 +1,57 @@
+schema_version: "0.1"
+id: PRB-rental-discount
+revision: 1
+name: Review the seven-day discount
+provenance:
+  actor_type: agent
+  actor_id: clt-example-author
+  created_at: 2026-11-29T22:35:17.809Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: problem
+original_request: Apply a 10% discount when a rental exceeds seven whole days.
+goal: Specify and verify the discount before changing the pricing implementation.
+scope:
+  - pricing
+known_entities:
+  - id: ENT-rental
+    revision: 1
+    hash: sha256:9100762462e4c14e23baefc5590ea58bb64f401fd29235beade71b66613994b0
+inputs:
+  d:
+    type: Int
+    unit: day
+    minimum: 1
+  r:
+    type: Int
+    unit: MAD_minor/day
+    minimum: 0
+outputs:
+  price:
+    type: Rational
+    unit: MAD_minor
+assumptions:
+  - The current formula is d × r.
+unknowns:
+  - Rounding fractional minor units
+  - Tax and discount stacking order
+  - Refund and commission interaction
+relevant_knowledge_refs:
+  - id: KNW-piecewise-price
+    revision: 1
+    hash: sha256:9813e9ea3ffa011feacebe297340d925ad03a9f4a59af88a8e1a37333c313c0e
+proposed_law_refs:
+  - id: LAW-long-rental-discount
+    revision: 1
+    hash: sha256:9f01e99d550c0df9930540f8ebfe36e57326a25eca90d48d02b7db34a1252378
+acceptance_criteria:
+  - Seven days retains base price.
+  - Eight days evaluates to exactly 9/10 of base before rounding.
+  - Record implementation tests and policy decisions separately from mathematical evidence.
+owner: example-maintainer
+problem_status: proposed

@@ -1,0 +1,42 @@
+schema_version: "0.1"
+id: AXM-pricing-domain
+revision: 1
+name: Positive days and nonnegative daily rate
+provenance:
+  actor_type: agent
+  actor_id: clt-example-author
+  created_at: 2026-11-29T22:35:16.908Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: axiom
+statement: Rental length is at least one whole day; daily rate is nonnegative in minor currency units.
+formal_expression:
+  op: and
+  args:
+    - op: ge
+      args:
+        - op: var
+          name: d
+        - op: literal
+          type: Int
+          value: 1
+          unit: day
+    - op: ge
+      args:
+        - op: var
+          name: r
+        - op: literal
+          type: Int
+          value: 0
+          unit: MAD_minor/day
+scope:
+  - pricing
+assumption_kind: business
+validity_conditions: []
+evidence_refs: []
+adoption_status: proposed

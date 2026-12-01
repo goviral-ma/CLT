@@ -1,0 +1,59 @@
+schema_version: "0.1"
+id: KNW-piecewise-price
+revision: 1
+name: Piecewise proportional transformation
+provenance:
+  actor_type: import
+  actor_id: knowledge-package
+  created_at: 2026-11-29T22:35:16.101Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: knowledge
+domain:
+  - mathematics
+definitions:
+  - A predicate selects either a scaled base quantity or the unchanged base quantity.
+expression:
+  op: if
+  args:
+    - op: var
+      name: eligible
+    - op: mul
+      args:
+        - op: literal
+          type: Rational
+          value: 9/10
+        - op: var
+          name: base
+    - op: var
+      name: base
+variables:
+  eligible:
+    type: Bool
+  base:
+    type: Rational
+    unit: money
+    minimum: 0
+assumptions:
+  - Base is nonnegative.
+  - Scale is the exact rational 9/10.
+proof_refs: []
+evidence_refs: []
+examples:
+  - eligible: true
+    base: 100
+    result: 90
+applicability:
+  - Conditional discounts
+  - Throttling and resource scaling
+limitations:
+  - Money rounding, taxes, stacking and refund policies are absent.
+license: UNLICENSED
+version: 0.1.0
+visibility: local
+source_provenance: []

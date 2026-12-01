@@ -1,0 +1,83 @@
+schema_version: "0.1"
+id: PRO-ac9fb385-e0a3-4ba9-aa95-e62f3a0772c2
+revision: 1
+name: "Check: Half-open interval separation"
+provenance:
+  actor_type: engine
+  actor_id: local-engine
+  created_at: 2026-11-29T23:58:49.569Z
+  source_refs: []
+dependencies: []
+extensions:
+  source_inputs: {}
+  object_inputs:
+    LAW-interval-separation: sha256:ca98ed7904ed92568900f24aee3d8d603252cd8c61156f5ca4e921d195803ecc
+    AXM-positive-intervals: sha256:c43ec705ff2ef400e829c62926593dd86984f6dbdd41fe57c315ac13be62eb7c
+  result:
+    result: proven_in_model
+    method: solver_result
+    backend: z3-wasm
+    backend_version: 4.15.4
+    duration_ms: 374.64191600028425
+    input_hash: sha256:6e51c183c95f82eb148cf460d847687fcdf09da5f0aae03529dfefe346cc6244
+    assumptions_hash: sha256:25d3d1aa2bacf140e842d0f595c0ee5ee9486bccc290c1a4cdeacf67465925fb
+    limitations:
+      - Z3 solver result for the encoded model; no independently checked proof certificate.
+      - "Supported fragment: quantifier-free Boolean and linear Int/Rational arithmetic with
+        piecewise conditionals, min/max and constant nonzero divisors."
+      - Does not establish implementation conformance, real-world accuracy, concurrency safety or
+        empirical validity.
+    assumptions_satisfiable: true
+    smtlib: |
+      (declare-fun k!0 () Bool)
+      (declare-fun e1 () Int)
+      (declare-fun s1 () Int)
+      (declare-fun k!1 () Bool)
+      (declare-fun e2 () Int)
+      (declare-fun s2 () Int)
+      (declare-fun k!2 () Bool)
+      (declare-fun k!3 () Bool)
+      (assert (and (< s1 e1) (< s2 e2)))
+      (assert (let ((a!1 (= (not (and (< s1 e2) (< s2 e1))) (or (<= e1 s2) (<= e2 s1)))))
+        (not a!1)))
+      (model-del k!0)
+      (model-add e1 () Int (ite k!0 s1 (+ s1 1)))
+      (model-del k!1)
+      (model-add e2 () Int (ite k!1 s2 (+ s2 1)))
+      (model-del k!2)
+      (model-add k!0 () Bool (not k!2))
+      (model-del k!3)
+      (model-add k!1 () Bool (not k!3))
+      (pb2bv-model-converter)
+      (model-add k!2 () Bool true)
+      (model-add k!3 () Bool true)
+  inputs: null
+kind: proof
+claim: Half-open interval separation
+subject_refs:
+  - id: LAW-interval-separation
+    revision: 1
+    hash: sha256:ca98ed7904ed92568900f24aee3d8d603252cd8c61156f5ca4e921d195803ecc
+assumptions:
+  - id: AXM-positive-intervals
+    revision: 1
+    hash: sha256:c43ec705ff2ef400e829c62926593dd86984f6dbdd41fe57c315ac13be62eb7c
+method: solver_result
+backend: z3-wasm
+backend_version: 4.15.4
+input_hashes:
+  LAW-interval-separation: sha256:ca98ed7904ed92568900f24aee3d8d603252cd8c61156f5ca4e921d195803ecc
+  AXM-positive-intervals: sha256:c43ec705ff2ef400e829c62926593dd86984f6dbdd41fe57c315ac13be62eb7c
+artifact_hashes:
+  - sha256:adc231485021c5a85e8a0143d4bab0d7cf60b71b5fb3ad1fab4d55285ba98c9a
+result: proven_in_model
+checked_at: 2026-11-29T23:58:49.569Z
+limitations:
+  - Z3 solver result for the encoded model; no independently checked proof certificate.
+  - "Supported fragment: quantifier-free Boolean and linear Int/Rational arithmetic with piecewise
+    conditionals, min/max and constant nonzero divisors."
+  - Does not establish implementation conformance, real-world accuracy, concurrency safety or
+    empirical validity.
+  - Implementation conformance is unknown; source bindings are provenance, not an equivalence proof.
+implementation_scope: []
+replay_instructions: Use the pinned law, assumptions and artifact inputs with the same backend version.

@@ -1,0 +1,93 @@
+schema_version: "0.1"
+id: KNW-interval-overlap
+revision: 1
+name: Half-open interval overlap
+provenance:
+  actor_type: import
+  actor_id: knowledge-package
+  created_at: 2026-11-29T22:35:16.067Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: knowledge
+domain:
+  - mathematics
+definitions:
+  - For [s1,e1) and [s2,e2), overlap is s1 < e2 AND s2 < e1. Nonoverlap is e1 <= s2 OR e2 <= s1.
+expression:
+  op: eq
+  args:
+    - op: not
+      args:
+        - op: and
+          args:
+            - op: lt
+              args:
+                - op: var
+                  name: s1
+                - op: var
+                  name: e2
+            - op: lt
+              args:
+                - op: var
+                  name: s2
+                - op: var
+                  name: e1
+    - op: or
+      args:
+        - op: le
+          args:
+            - op: var
+              name: e1
+            - op: var
+              name: s2
+        - op: le
+          args:
+            - op: var
+              name: e2
+            - op: var
+              name: s1
+variables:
+  s1:
+    type: Int
+    unit: second
+  e1:
+    type: Int
+    unit: second
+  s2:
+    type: Int
+    unit: second
+  e2:
+    type: Int
+    unit: second
+assumptions:
+  - Endpoints share an explicit time unit and instant convention.
+  - "Intervals are half-open and positive: s1 < e1, s2 < e2."
+proof_refs: []
+evidence_refs: []
+examples:
+  - s1: 0
+    e1: 10
+    s2: 10
+    e2: 20
+    overlap: false
+  - s1: 0
+    e1: 10
+    s2: 9
+    e2: 20
+    overlap: true
+applicability:
+  - Vehicle reservations
+  - Operating-room allocation
+  - Factory scheduling
+limitations:
+  - The formula does not guarantee atomic reservation under concurrent requests.
+  - Different resources must be distinguished by the receiving model.
+license: UNLICENSED
+version: 0.1.0
+visibility: local
+source_provenance: []

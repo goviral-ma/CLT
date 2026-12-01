@@ -1,0 +1,53 @@
+schema_version: "0.1"
+revision: 4
+identity:
+  project_id: 12194a45-458a-42d3-aae0-313bf625c507
+  name: Hospital Scheduling
+  purpose: Reuse interval constraints for operating-room scheduling.
+  scope:
+    - hospital
+  boundaries:
+    - Local hypothetical example; no production actions or personal data.
+ontology_refs:
+  - id: ENT-operating-room
+    revision: 1
+    hash: sha256:1d07031a1e1998247f65edf9d4a32a49728318e76dfd6163d84d8bb3339976f1
+axiom_refs:
+  - id: AXM-positive-intervals
+    revision: 1
+    hash: sha256:4135b95da24bd8d0bbc05576b31d05dbca2b3e2e773a043145480f9143843cde
+law_refs:
+  - id: LAW-interval-separation
+    revision: 1
+    hash: sha256:a737b70052f151f217911a7f619137c41ef3936e36ac17ba173551a2e705f5eb
+state_refs: []
+transformation_refs: []
+objective_refs: []
+proof_refs: []
+knowledge_refs:
+  - id: KNW-boolean-restriction
+    revision: 2
+    hash: sha256:2f7828eef074feb19afbb23151660406e6695b3c312ee7174c2a946dd9a99c89
+  - id: KNW-capacity-bound
+    revision: 2
+    hash: sha256:2951a6f5c653fc5439d0bd44508cb272c1138fc7dad08da8a6b8b7babc240263
+  - id: KNW-conservation
+    revision: 2
+    hash: sha256:8c8dc09ad6f1e2d770c3f00e29e1e0c65a2aae405e1182c2b81f70391a8c7630
+  - id: KNW-graph-path
+    revision: 2
+    hash: sha256:d3e1e7076e65e02bdf0f4f0f4e3bdc477ef1c929d7d289c72b396e539e348238
+  - id: KNW-interval-overlap
+    revision: 2
+    hash: sha256:0ad8af8a63a4b2695629e25b67b7d086ade8f874829ada30454cbcd6ea4accda
+  - id: KNW-piecewise-price
+    revision: 2
+    hash: sha256:f6b424146cba1f075093f158f49da4ecbb0960ae97f4bb17ee15a7e436bf68ad
+  - id: KNW-queue-utilization
+    revision: 2
+    hash: sha256:80a5e65e9a10dc2528bced7f5bd64d86222902625b32f22ffb24f32e4ce68b1b
+  - id: KNW-resource-exclusivity
+    revision: 2
+    hash: sha256:a4993ab25b26686b687fcda2648c48a045f29d9f1b542cef6f896cee4b173ef8
+binding_refs: []
+current_evolution_ref: null

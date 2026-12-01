@@ -1,0 +1,47 @@
+schema_version: "0.1"
+id: STA-price-inputs
+revision: 1
+name: Pricing input model
+provenance:
+  actor_type: agent
+  actor_id: clt-example-author
+  created_at: 2026-11-29T22:35:17.292Z
+  source_refs: []
+dependencies:
+  - id: AXM-pricing-domain
+    revision: 1
+    hash: sha256:737121584a34711cf0092e1d15ecd70b7badf311817134fa6ab18aa41fe3f12b
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: state
+variables:
+  - type: Int
+    unit: day
+    minimum: 1
+    id: d
+  - type: Int
+    unit: MAD_minor/day
+    minimum: 0
+    id: r
+initial_constraints:
+  - op: ge
+    args:
+      - op: var
+        name: d
+      - op: literal
+        type: Int
+        value: 1
+        unit: day
+  - op: ge
+    args:
+      - op: var
+        name: r
+      - op: literal
+        type: Int
+        value: 0
+        unit: MAD_minor/day
+observation_bindings: []
+time_model: Discrete whole rental days; no runtime customer values are stored.

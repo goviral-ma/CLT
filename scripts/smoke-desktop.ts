@@ -1,0 +1,36 @@
+import{mkdtemp,mkdir,readFile,writeFile,realpath,rm}from'node:fs/promises';
+import{join,resolve}from'node:path';
+import{tmpdir}from'node:os';
+import{createRequire}from'node:module';
+import assert from'node:assert/strict';
+import{DesktopController}from'../apps/desktop/src/controller.js';
+import{createObject,canonicalHash}from'@clt/spec';
+const root=await mkdtemp(join(tmpdir(),'clt-desktop-smoke-')),home=join(root,'home'),dataDir=join(root,'app-data'),project=join(root,'project');
+await mkdir(join(home,'.cursor'),{recursive:true});await mkdir(project);
+const original='// Preserve unrelated agent configuration\n{"mcpServers":{"keep":{"command":"keep-existing","args":[]}}}\n';
+await writeFile(join(home,'.cursor/mcp.json'),original);
+const controller=new DesktopController({home,dataDir,runtimeDir:resolve(process.argv[2]??'apps/desktop/runtime'),version:'0.1.0'});
+try{
+  const state=await controller.initialize();assert(state.runtime.ready,state.runtime.detail);
+  const require=createRequire(controller.runtime.entry);
+  for(const dependency of['typescript','z3-solver','fastify'])assert((await realpath(require.resolve(dependency))).startsWith(controller.runtime.directory),'A copied runtime dependency escaped its private deployment');
+  const candidate=await controller.authorizeCandidate(project);assert(!candidate.initialized);
+  const added=await controller.addProject({path:project,initialize:true,name:'Desktop smoke project'});const selected=added.projects[0]!;assert.equal(selected.engine,'running',selected.error);
+  const preview=await controller.previewAgent(selected.id,'cursor');assert(preview.after);await controller.applyAgent(selected.id,'cursor',preview.previewHash);
+  assert((await controller.agentStatuses(selected.id)).find(client=>client.id==='cursor')?.configured);
+  const result=await controller.testAgent(selected.id,'cursor');assert(result.ok);assert(result.tools&&result.tools>=14);
+  const workspace=await controller.getAgentWorkspace(selected.id);assert.equal(workspace.project.path,await realpath(project));assert.equal(workspace.engine,'running');assert(workspace.applications.some(app=>app.id==='cursor'&&app.configured));
+  const handoff=await controller.previewAgentHandoff(selected.id,{clientId:'cursor',mode:'discover',request:'Identify existing equations'});assert(handoff.prompt.includes(project));assert(handoff.prompt.includes('Identify existing equations'));assert(handoff.prompt.includes(result.projectId!));assert(handoff.prompt.includes('Keep application source unchanged'));
+  const law=createObject('law','LAW-desktop-smoke','Restrictive predicate model',{variables:{b:{type:'Bool'},p:{type:'Bool'}},expression:{op:'implies',args:[{op:'and',args:[{op:'var',name:'b'},{op:'var',name:'p'}]},{op:'var',name:'b'}]},enforcement_mode:'check'});
+  assert.equal((await controller.request(selected.id,'POST','/v1/objects/propose',{object:law,expected_revision:0})).status,200);
+  const verified=await controller.request(selected.id,'POST','/v1/verify',{subject_refs:[law.id]});assert.equal(verified.status,200);assert.equal((verified.body as {result:string}[])[0]?.result,'proven_in_model');
+  const problem=await controller.request(selected.id,'POST','/v1/problems',{request:'Record a packaged evolution with an exact problem reference'});assert.equal(problem.status,200);
+  const dna=await controller.request(selected.id,'GET','/v1/dna');const request=problem.body as {id:string;revision:number};
+  const begun=await controller.request(selected.id,'POST','/v1/evolutions',{intent:'Packaged finalization smoke',expected_dna_hash:(dna.body as {hash:string}).hash,problem_ref:{id:request.id,revision:request.revision}});assert.equal(begun.status,200);
+  const evolution=begun.body as {id:string;revision:number;problem_ref:{hash:string}};assert.equal(evolution.problem_ref.hash,canonicalHash(problem.body));
+  const readiness=await controller.request(selected.id,'GET',`/v1/evolutions/${evolution.id}/readiness`);assert.equal(readiness.status,200);assert((readiness.body as {can_finalize:boolean}).can_finalize);
+  const completed=await controller.request(selected.id,'POST',`/v1/evolutions/${evolution.id}/finalize`,{expected_revision:evolution.revision,unresolved:['Implementation conformance remains outside this runtime smoke check.']});assert.equal(completed.status,200);assert.equal((completed.body as {state:string}).state,'finalized');
+  await controller.undoAgent(selected.id,'cursor');assert.equal(await readFile(join(home,'.cursor/mcp.json'),'utf8'),original);
+  await controller.close();
+  console.log('PASS: bundled Node/private runtime; project init; engine monitoring; reviewed MCP setup; actual stdio tools; actual Z3 verification; pinned problem/readiness/finalization; exact configuration undo; owned-engine shutdown.');
+}finally{await controller.close();await rm(root,{recursive:true,force:true});}

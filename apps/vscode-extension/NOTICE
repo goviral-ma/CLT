@@ -1,0 +1,15 @@
+CLT — Computational Laws Theory
+Copyright 2026 CLT contributors
+
+CLT source code, project-authored documentation and bundled CLT-authored
+knowledge definitions are licensed under the Apache License, Version 2.0.
+See LICENSE for the license text.
+
+Third-party components retain their original licenses and notices. The
+dependency inventory is in docs/THIRD_PARTY.md, and bundled frontend notices
+are distributed in THIRD_PARTY_NOTICES.txt.
+
+CLT is a research-oriented reference implementation. A software license does
+not establish mathematical correctness, empirical validity or model
+applicability, and does not grant rights to third-party material imported into
+a project.

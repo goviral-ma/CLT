@@ -1,0 +1,49 @@
+schema_version: "0.1"
+id: KNW-graph-path
+revision: 2
+name: Finite graph path definition
+provenance:
+  actor_type: import
+  actor_id: knowledge-package
+  created_at: 2026-11-29T22:35:16.101Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: knowledge
+domain:
+  - mathematics
+definitions:
+  - A path is a finite sequence of vertices whose adjacent pairs belong to the chosen edge relation.
+assumptions:
+  - The graph and directed/undirected convention are explicit.
+  - Edges have domain-specific meanings and provenance.
+proof_refs: []
+evidence_refs: []
+examples:
+  - vertices:
+      - a
+      - b
+      - c
+    edges:
+      - - a
+        - b
+      - - b
+        - c
+    path:
+      - a
+      - b
+      - c
+applicability:
+  - Dependency traversal
+  - Infrastructure connectivity
+limitations:
+  - No graph theorem or shortest-path certificate is bundled.
+  - A dependency path alone does not establish physical causation.
+license: Apache-2.0
+version: 0.2.0
+visibility: local
+source_provenance: []

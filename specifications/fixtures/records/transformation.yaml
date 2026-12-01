@@ -1,0 +1,52 @@
+schema_version: "0.1"
+id: TRN-RESERVE
+revision: 1
+name: Propose an interval reservation
+provenance:
+  actor_type: human
+  actor_id: fixture-author
+  created_at: 2026-11-29T12:00:00Z
+  source_refs: []
+dependencies: []
+status:
+  origin: human_declared
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: transformation
+inputs:
+  start:
+    type: Int
+    unit: second
+  end:
+    type: Int
+    unit: second
+outputs:
+  start:
+    type: Int
+    unit: second
+  end:
+    type: Int
+    unit: second
+preconditions:
+  - op: lt
+    args:
+      - op: var
+        name: start
+      - op: var
+        name: end
+postconditions:
+  - op: lt
+    args:
+      - op: var
+        name: start
+      - op: var
+        name: end
+read_set:
+  - allocations
+write_set:
+  - allocations
+effects:
+  - Proposed model only; no execution binding
+atomicity_requirements:
+  - Check and reserve in one transaction

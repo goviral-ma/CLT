@@ -1,0 +1,77 @@
+schema_version: "0.1"
+revision: 5
+identity:
+  project_id: 6af46167-0f03-492f-b11d-7e2b4f32bcef
+  name: Atlas Rentals
+  purpose: Inspect rental pricing and reusable interval constraints.
+  scope:
+    - rental
+  boundaries:
+    - Local hypothetical example; no production actions or personal data.
+ontology_refs:
+  - id: ENT-rental
+    revision: 1
+    hash: sha256:9100762462e4c14e23baefc5590ea58bb64f401fd29235beade71b66613994b0
+axiom_refs:
+  - id: AXM-positive-intervals
+    revision: 1
+    hash: sha256:c43ec705ff2ef400e829c62926593dd86984f6dbdd41fe57c315ac13be62eb7c
+  - id: AXM-pricing-domain
+    revision: 1
+    hash: sha256:737121584a34711cf0092e1d15ecd70b7badf311817134fa6ab18aa41fe3f12b
+law_refs:
+  - id: LAW-interval-separation
+    revision: 1
+    hash: sha256:ca98ed7904ed92568900f24aee3d8d603252cd8c61156f5ca4e921d195803ecc
+  - id: LAW-base-price
+    revision: 1
+    hash: sha256:fd3457489e179d66801b1bcf5e8bdd5d5f308fd1b3e04c6c788a90b67bcb1c91
+  - id: LAW-long-rental-discount
+    revision: 1
+    hash: sha256:9f01e99d550c0df9930540f8ebfe36e57326a25eca90d48d02b7db34a1252378
+state_refs:
+  - id: STA-price-inputs
+    revision: 1
+    hash: sha256:1f7bbd30f9cd40f13ba7ce6d323717644cb6288e987f60800500f5efe6485c8f
+transformation_refs:
+  - id: TRN-calculate-base-price
+    revision: 1
+    hash: sha256:7609666dddb908da8c58fa9059f52126154e728c3e35aaba66f1b509792a86fb
+objective_refs:
+  - id: OBJ-discount-ceiling
+    revision: 1
+    hash: sha256:c8b5a354414c2ecd08bfb348796fb3455338d47d8caa9a656ebec77638ccb1e7
+proof_refs:
+  - id: PRO-ac9fb385-e0a3-4ba9-aa95-e62f3a0772c2
+    revision: 1
+    hash: sha256:92395070c428d8e922ba620e01c5e8c6e1b74416e2393431bcda98e7627c0a6e
+knowledge_refs:
+  - id: KNW-boolean-restriction
+    revision: 2
+    hash: sha256:2f7828eef074feb19afbb23151660406e6695b3c312ee7174c2a946dd9a99c89
+  - id: KNW-capacity-bound
+    revision: 2
+    hash: sha256:2951a6f5c653fc5439d0bd44508cb272c1138fc7dad08da8a6b8b7babc240263
+  - id: KNW-conservation
+    revision: 2
+    hash: sha256:8c8dc09ad6f1e2d770c3f00e29e1e0c65a2aae405e1182c2b81f70391a8c7630
+  - id: KNW-graph-path
+    revision: 2
+    hash: sha256:d3e1e7076e65e02bdf0f4f0f4e3bdc477ef1c929d7d289c72b396e539e348238
+  - id: KNW-interval-overlap
+    revision: 2
+    hash: sha256:0ad8af8a63a4b2695629e25b67b7d086ade8f874829ada30454cbcd6ea4accda
+  - id: KNW-piecewise-price
+    revision: 2
+    hash: sha256:f6b424146cba1f075093f158f49da4ecbb0960ae97f4bb17ee15a7e436bf68ad
+  - id: KNW-queue-utilization
+    revision: 2
+    hash: sha256:80a5e65e9a10dc2528bced7f5bd64d86222902625b32f22ffb24f32e4ce68b1b
+  - id: KNW-resource-exclusivity
+    revision: 2
+    hash: sha256:a4993ab25b26686b687fcda2648c48a045f29d9f1b542cef6f896cee4b173ef8
+binding_refs:
+  - id: BND-base-price-source
+    revision: 1
+    hash: sha256:d3698bd8e2a8b14d7fc9ebbf41cc7a7903eac7b3e04083408ef5089c5cec509e
+current_evolution_ref: null

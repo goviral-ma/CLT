@@ -1,0 +1,32 @@
+schema_version: "0.1"
+id: ENT-operating-room
+revision: 1
+name: Operating room
+description: Resource identity is separate from the interval model; real acceptance must check and
+  reserve atomically.
+provenance:
+  actor_type: agent
+  actor_id: clt-example-author
+  created_at: 2026-11-29T22:35:19.282Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: entity
+type_name: OperatingRoom
+attributes:
+  - name: resource_id
+    type: String
+  - name: start
+    type: Int
+    unit: second
+  - name: end
+    type: Int
+    unit: second
+relationships: []
+identity_keys:
+  - resource_id
+constraints: []

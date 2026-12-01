@@ -1,0 +1,39 @@
+schema_version: "0.1"
+id: AXM-positive-intervals
+revision: 1
+name: Positive half-open intervals
+provenance:
+  actor_type: agent
+  actor_id: clt-example-author
+  created_at: 2026-11-29T22:35:16.665Z
+  source_refs: []
+dependencies: []
+status:
+  origin: agent_proposed
+  adoption: proposed
+  evidence: unverified
+  implementation_conformance: unknown
+kind: axiom
+statement: Allocation endpoints use integer seconds and positive half-open intervals [start,end).
+formal_expression:
+  op: and
+  args:
+    - op: lt
+      args:
+        - op: var
+          name: s1
+        - op: var
+          name: e1
+    - op: lt
+      args:
+        - op: var
+          name: s2
+        - op: var
+          name: e2
+scope:
+  - allocation
+assumption_kind: mathematical
+validity_conditions:
+  - Both allocations use the same explicit instant convention.
+evidence_refs: []
+adoption_status: proposed

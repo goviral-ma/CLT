@@ -1,0 +1,90 @@
+{
+  "name": "clt-explorer",
+  "displayName": "CLT Explorer",
+  "description": "Inspect local formal knowledge, activity, evidence and evolution through the shared CLT Explorer.",
+  "version": "0.1.0",
+  "publisher": "clt-local",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "commonjs",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./dist/extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "CLT reads project knowledge and starts a local engine only in trusted workspaces."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "A local writable filesystem is required."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "clt.initialize",
+        "title": "CLT: Initialize Project"
+      },
+      {
+        "command": "clt.startEngine",
+        "title": "CLT: Start Engine"
+      },
+      {
+        "command": "clt.openExplorer",
+        "title": "CLT: Open Explorer"
+      },
+      {
+        "command": "clt.showSystem",
+        "title": "CLT: Show System"
+      },
+      {
+        "command": "clt.showActivity",
+        "title": "CLT: Show Activity"
+      },
+      {
+        "command": "clt.showEvolution",
+        "title": "CLT: Show Evolution"
+      },
+      {
+        "command": "clt.showKnowledge",
+        "title": "CLT: Show Knowledge"
+      },
+      {
+        "command": "clt.revealSource",
+        "title": "CLT: Reveal Source"
+      },
+      {
+        "command": "clt.diagnose",
+        "title": "CLT: Diagnose"
+      }
+    ],
+    "configuration": {
+      "title": "CLT",
+      "properties": {
+        "clt.cliPath": {
+          "type": "string",
+          "scope": "machine",
+          "description": "Absolute path to a built CLT dist/cli/index.js runtime. Only user settings are used; repository settings cannot select an executable."
+        },
+        "clt.nodePath": {
+          "type": "string",
+          "default": "node",
+          "scope": "machine",
+          "description": "Node.js executable (22.18 or newer) for the CLT runtime. Only user settings are used."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "package": "node build.mjs && vsce package --no-dependencies --allow-missing-repository --out ../../dist/clt-explorer-0.1.0.vsix"
+  }
+}
