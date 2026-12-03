@@ -1,0 +1,184 @@
+{
+  "$ref": "#/definitions/implementation-test-policy-v1",
+  "definitions": {
+    "implementation-test-policy-v1": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "project": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "root": {
+              "type": "string",
+              "minLength": 1
+            },
+            "worktree_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "root",
+            "worktree_id"
+          ],
+          "additionalProperties": false
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "executable": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "path",
+                  "hash"
+                ],
+                "additionalProperties": false
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                "maxItems": 100
+              },
+              "cwd": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "environment": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 10000
+                }
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 50,
+                "maximum": 120000
+              },
+              "output_limit_bytes": {
+                "type": "integer",
+                "minimum": 128,
+                "maximum": 2097152
+              },
+              "source_paths": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/implementation-test-policy-v1/properties/profiles/items/properties/cwd"
+                },
+                "minItems": 1,
+                "maxItems": 1000
+              },
+              "subject_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "minItems": 1,
+                "maxItems": 100
+              },
+              "requirement_refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "exclusiveMinimum": true,
+                      "minimum": 0
+                    },
+                    "hash": {
+                      "type": "string",
+                      "pattern": "^sha256:[a-f0-9]{64}$"
+                    },
+                    "namespace": {
+                      "$ref": "#/definitions/implementation-test-policy-v1/properties/profiles/items/properties/requirement_refs/items/properties/id"
+                    },
+                    "package_version": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "revision",
+                    "hash"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 100
+              },
+              "required": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "executable",
+              "args",
+              "cwd",
+              "environment",
+              "timeout_ms",
+              "output_limit_bytes",
+              "source_paths",
+              "subject_ids",
+              "requirement_refs",
+              "required"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "version",
+        "project",
+        "profiles"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clt.local/specification/0.1/implementation-test-policy-v1.schema.json"
+}

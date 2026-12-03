@@ -4,7 +4,7 @@ import { readFile, open } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { canonicalHash } from '@clt/spec';
-import { validateProjectReferences, createServer, Engine, ProjectStore, repairProjectJournal } from '@clt/core';
+import { validateProjectReferences, createServer, Engine, ProjectStore, repairProjectJournal, readTestPolicy } from '@clt/core';
 import { connectProject, runningEngine, serveMcp, type EngineConnection } from '@clt/mcp';
 import { previewExport, previewImport, importKnowledgePackage } from '@clt/knowledge';
 import { shutdownKernel } from '@clt/verification';
@@ -25,6 +25,8 @@ Usage: clt <command> [arguments] [--path <project>] [--json]
   law list|show <id>      Browse mathematical laws
   evolution list|show <id> Browse semantic history (--diff)
   verify [id|all]         Run supported model checks (--inputs <JSON>)
+  test-policy <file>      Preview a host test policy outside the project
+  implementation-check <id> Run a registered host-authorized test profile
   mcp                     Serve the full agent protocol over stdio
   agent setup <client>    Preview a local MCP configuration
   knowledge import|export Manage offline knowledge packages
@@ -39,7 +41,7 @@ function parse(argv: string[]) {
   const values: Record<string, string | boolean> = {};
   const positional: string[] = [];
   const boolean = new Set(['json', 'no-open', 'full', 'diff', 'help', 'include-local', 'acknowledge-local', 'apply']);
-  const valued = new Set(['path', 'port', 'max-tokens', 'inputs', 'evolution', 'output', 'namespace', 'package-id', 'version', 'license', 'author', 'expected-manifest-hash', 'expected-journal-hash']);
+  const valued = new Set(['path', 'port', 'max-tokens', 'inputs', 'evolution', 'output', 'namespace', 'package-id', 'version', 'license', 'author', 'expected-manifest-hash', 'expected-journal-hash', 'test-policy', 'expected-test-policy-hash', 'scope', 'include']);
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === '-h') { values.help = true; continue; }
@@ -82,12 +84,20 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     emit({ initialized: true, project: dna.identity, dna_revision: dna.revision, canonical_directory: join(root, '.clt'), next: `clt start ${JSON.stringify(root)}`, git_history_modified: false });
     return;
   }
+  if (command === 'test-policy') {
+    if (!positional[0]) throw new Error('MISSING_TEST_POLICY: supply an operator-selected policy outside this project');
+    const reviewed = await readTestPolicy(resolve(positional[0]), root);
+    emit({ ...reviewed, applied: false, warning: 'Tests execute with the launching host permissions. Review all executable project content and profile inputs. This is not an OS sandbox.' }); return;
+  }
   if (command === 'start') {
     const existing = await runningEngine(root);
+    if (existing && values['test-policy']) throw new Error('ENGINE_RUNNING: stop the current engine before changing its host execution policy');
     if (existing) { emit({ state: 'running', address: existing.address, reused: true, credential_file: join(root, '.clt/.local/engine.json') }); if (!values['no-open']) openBrowser(existing.address); return; }
     const port = values.port === undefined ? 0 : Number(values.port);
     if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('INVALID_PORT');
-    const engine = await Engine.open(root, { watch: true });
+    const reviewed = values['test-policy'] ? await readTestPolicy(resolve(String(values['test-policy'])), root) : undefined;
+    if (reviewed && values['expected-test-policy-hash'] !== reviewed.hash) throw new Error('PREVIEW_REQUIRED: preview test-policy and supply its exact --expected-test-policy-hash before enabling execution');
+    const engine = await Engine.open(root, { watch: true, testPolicy: reviewed?.policy });
     let server;
     try { server = await createServer(engine, { explorerDir: explorerDirectory(), port }); await server.listen(); }
     catch (error) { await engine.close(); throw error; }
@@ -164,7 +174,10 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     else if (command === 'rebuild-index') emit(await connection.request('POST', '/v1/rebuild-index', {}));
     else if (command === 'context') {
       const query = positional.join(' '); if (!query) throw new Error('MISSING_QUERY');
-      emit(await connection.request('GET', `/v1/context?q=${encoded(query)}&max_tokens=${values['max-tokens'] ?? 3000}`));
+      const filters = new URLSearchParams({ q: query, max_tokens: String(values['max-tokens'] ?? 3000) });
+      if (values.scope) filters.set('scope', JSON.stringify(String(values.scope).split(',')));
+      if (values.include) filters.set('include', JSON.stringify(String(values.include).split(',')));
+      emit(await connection.request('GET', '/v1/context?' + filters));
     } else if (command === 'law') {
       if (positional[0] === 'list') emit(await connection.request('GET', '/v1/objects?kind=law&limit=500'));
       else if (positional[0] === 'show' && positional[1]) emit(await connection.request('GET', `/v1/objects/${encoded(positional[1])}`));
@@ -173,6 +186,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       if (positional[0] === 'list') emit(await connection.request('GET', '/v1/evolutions?limit=500'));
       else if (positional[0] === 'show' && positional[1]) emit(await connection.request('GET', `/v1/evolutions/${encoded(positional[1])}${values.diff ? '/diff' : ''}`));
       else throw new Error('USAGE: clt evolution list | clt evolution show <id> [--diff]');
+    } else if (command === 'implementation-check') {
+      const registered = await connection.request<{ project: {id:string;root:string;worktree_id:string}; profiles:{id:string;hash:string}[] }>('GET', '/v1/implementation-profiles');
+      const profile = registered.profiles.find(profile => profile.id === positional[0]);
+      if (!profile) throw new Error('TEST_ADAPTER_REQUIRED: this engine has no matching reviewed host profile; preview a policy and explicitly restart with it');
+      emit(await connection.request('POST', '/v1/implementation-check', { project: registered.project, profile_id: profile.id, expected_profile_hash: profile.hash, evolution_id: values.evolution }));
     } else if (command === 'verify') {
       const ids = positional[0] && positional[0] !== 'all' ? [positional[0]] : [];
       const input = values.inputs ? JSON.parse(String(values.inputs)) : undefined;

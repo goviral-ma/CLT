@@ -1,0 +1,72 @@
+{
+  "$ref": "#/definitions/implementation-test-receipt-v1",
+  "definitions": {
+    "implementation-test-receipt-v1": {
+      "type": "object",
+      "properties": {
+        "adapter_version": {
+          "type": "number",
+          "const": 1
+        },
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_hash": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "timeout",
+            "output_limit",
+            "missing_runner",
+            "launch_failed",
+            "input_changed",
+            "unsupported"
+          ]
+        },
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "artifact_hash": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "adapter_version",
+        "profile_id",
+        "profile_hash",
+        "outcome",
+        "exit_code",
+        "signal",
+        "duration_ms",
+        "artifact_hash"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clt.local/specification/0.1/implementation-test-receipt-v1.schema.json"
+}

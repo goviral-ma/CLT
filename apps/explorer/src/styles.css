@@ -17,3 +17,5 @@
 /* Keep navigation reachable with the supplied horizontal wordmark. */
 .sidebar{overflow-y:auto;overscroll-behavior:contain}
 @media(max-height:820px) and (min-width:721px){.sidebar-note{display:none}.wordmark:has(.clt-brand-logo){margin-bottom:22px}}
+
+.engine-details-dialog{color:var(--ink);background:var(--surface);border:1px solid var(--line);max-height:calc(100dvh - 32px);overflow:auto}.engine-details-dialog::backdrop{background:#101c2b88}.evidence-explanation{padding:15px;margin:0 0 20px;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:7px;background:var(--surface-alt)}.evidence-explanation h3{margin:0 0 10px}.evidence-explanation p{font-size:13px;margin-bottom:12px}.evidence-explanation details{margin-top:14px;font-size:12px}

@@ -35,7 +35,16 @@ export async function runningEngine(root: string): Promise<EngineConnection | un
   const url = new URL(info.address);
   if (info.root !== canonical || info.schema_version !== '0.1' || url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port || url.pathname !== '/' || url.username || url.password || url.search || url.hash || !/^[a-f0-9]{64}$/.test(info.token)) throw new Error('INVALID_ENGINE_SESSION: session scope or address is invalid');
   const connection = remoteConnection(info);
-  try { await connection.request('GET', '/v1/health'); return connection; }
+  try {
+    const health = await connection.request<{project_id:string;project?:{id:string;root:string}}>('GET', '/v1/health');
+    const dna = await store.readDna();
+    if (health.project_id !== dna.identity.project_id) throw Object.assign(new Error('PROJECT_MISMATCH: connected engine belongs to another project; reconnect to the selected project/worktree'), {status:409});
+    // Older 0.1 engines expose the exact root through the identity-only projects route.
+    // Keeping this fallback permits a verified graceful stop during an app upgrade.
+    const identity = health.project ?? (await connection.request<{id:string;root:string}[]>('GET', '/v1/projects')).find(project => project.root === canonical && project.id === dna.identity.project_id);
+    if (!identity || identity.root !== canonical || identity.id !== dna.identity.project_id) throw Object.assign(new Error('PROJECT_MISMATCH: connected engine identity is missing or differs from the selected project/worktree; reconnect to the correct engine'), {status:409});
+    return connection;
+  }
   catch (error) { if ((error as { status?: number }).status) throw error; return undefined; }
 }
 

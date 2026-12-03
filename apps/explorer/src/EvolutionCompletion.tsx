@@ -10,7 +10,7 @@ interface CompletionApi {
   readiness(id:string):Promise<EvolutionReadiness>;
   finalize(id:string,input:{expected_revision:number;unresolved:string[]}):Promise<unknown>;
 }
-export function EvolutionCompletion({ id, revision, state, api, refresh }: {id:string;revision:number;state:string;api:CompletionApi;refresh:()=>Promise<unknown>}) {
+export function EvolutionCompletion({ id, revision, state, api, refresh, live = true }: {live?:boolean;id:string;revision:number;state:string;api:CompletionApi;refresh:()=>Promise<unknown>}) {
   const [report, setReport] = useState<EvolutionReadiness|null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -29,7 +29,7 @@ export function EvolutionCompletion({ id, revision, state, api, refresh }: {id:s
   useEffect(() => { setNotes(''); }, [id]);
   useEffect(() => { setReport(null);setReviewing(false);if (!closed) void load();return()=>{generation.current++;}; }, [load,revision,closed]);
   const finish = async () => {
-    if (!report?.can_finalize || saving) return;
+    if (!live || !report?.can_finalize || saving) return;
     setSaving(true);setError('');
     try { await api.finalize(id,{expected_revision:report.revision,unresolved:notes.split('\n').map(line=>line.trim()).filter(Boolean)});setReviewing(false);await refresh(); }
     catch (cause) { setError((cause as Error).message);setReviewing(false);setReport(null); }
@@ -48,9 +48,9 @@ export function EvolutionCompletion({ id, revision, state, api, refresh }: {id:s
       {report.source_changes.length>0 && <details><summary>Review changed files</summary><ul className="completion-files">{report.source_changes.slice(0,30).map(change=><li key={change.path}><code>{change.path}</code></li>)}</ul>{report.source_changes.length>30&&<p className="input-hint">Showing the first 30 files. Use the source diff to inspect the rest.</p>}</details>}
       {report.warnings.length>0 && <><h4>Keep in mind</h4><ul className="limitation-list">{report.warnings.map((warning,index)=><li key={index}>{warning}</li>)}</ul></>}
       {report.unresolved.length>0 && <><h4>Open questions kept in the record</h4><ul className="limitation-list">{report.unresolved.map((item,index)=><li key={index}>{item}</li>)}</ul></>}
-      {report.can_finalize && !reviewing && <button className="button primary full-width" disabled={loading||saving} onClick={()=>setReviewing(true)}>Review finalization</button>}
-      {report.can_finalize && reviewing && <div className="completion-review"><p>Finalize only when this task is finished. This saves an immutable history record. Unknown checks stay unknown; finalization does not prove the software correct.</p><label htmlFor={'completion-notes-'+id}>Anything still unknown? (optional, one item per line)</label><textarea id={'completion-notes-'+id} value={notes} disabled={saving} onChange={event=>setNotes(event.target.value)} rows={3} maxLength={10000}/><button className="button primary full-width" disabled={saving} onClick={()=>{void finish();}}>{saving?<LoaderCircle size={15} className="spin"/>:<CheckCircle2 size={15}/>}Finalize CLT record</button><button className="text-button" disabled={saving} onClick={()=>setReviewing(false)}>Keep it open</button></div>}
-      {!reviewing && <button className="text-button" disabled={loading||saving} onClick={()=>{void load();}}><RefreshCw size={13}/>Refresh checks</button>}
+      {report.can_finalize && !reviewing && <button className="button primary full-width" disabled={!live||loading||saving} onClick={()=>setReviewing(true)}>Review finalization</button>}
+      {report.can_finalize && reviewing && <div className="completion-review"><p>Finalize only when this task is finished. This saves an immutable history record. Unknown checks stay unknown; finalization does not prove the software correct.</p><label htmlFor={'completion-notes-'+id}>Anything still unknown? (optional, one item per line)</label><textarea id={'completion-notes-'+id} value={notes} disabled={!live||saving} onChange={event=>setNotes(event.target.value)} rows={3} maxLength={10000}/><button className="button primary full-width" disabled={!live||saving} onClick={()=>{void finish();}}>{saving?<LoaderCircle size={15} className="spin"/>:<CheckCircle2 size={15}/>}Finalize CLT record</button><button className="text-button" disabled={!live||saving} onClick={()=>setReviewing(false)}>Keep it open</button></div>}
+      {!reviewing && <button className="text-button" disabled={!live||loading||saving} onClick={()=>{void load();}}><RefreshCw size={13}/>Refresh checks</button>}
     </>}
   </section>;
 }

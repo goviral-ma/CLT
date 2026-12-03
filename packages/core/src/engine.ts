@@ -13,6 +13,9 @@ import { ProjectStore } from './storage.js';
 import { buildGraph, impact, type Graph } from './graph.js';
 import { validateProjectReferences, type ReferenceResolution } from './references.js';
 import { acquireProjectLock } from './lock.js';
+import { buildContext, type ContextOptions } from './context.js';
+import { executeTestProfile, implementationTestPolicySchema, implementationTestReceiptSchema, type ImplementationTestPolicy } from './implementation-tests.js';
+import { capturedRecords, ruleCaptureSchema, type RuleCaptureInput } from './rule-capture.js';
 
 const engineActor: Actor = {type:'engine',id:'local-engine'};
 export function envelope(kind: string, name: string, actor: Actor = engineActor) {
@@ -33,6 +36,7 @@ export class Engine extends EventEmitter {
   graph: Graph = {nodes:[],edges:[]};
   diagnostics: string[] = [];
   readonly root: string;
+  analysisState: { complete: boolean; generation: number; last_success_at: string | null; reason: string | null } = { complete: false, generation: 0, last_success_at: null, reason: 'Initial scan pending' };
   private watcher?: FSWatcher;
   private timer?: ReturnType<typeof setTimeout>;
   private reconciliation?: ReturnType<typeof setInterval>;
@@ -40,14 +44,16 @@ export class Engine extends EventEmitter {
   private closed = false;
   private releaseLock?: () => Promise<void>;
   private closing?: Promise<void>;
+  private testPolicy?: ImplementationTestPolicy;
   private verifiedRecords=new Map<string,string>();
   private constructor(root: string) {super(); this.root=root;this.store=new ProjectStore(root);}
 
-  static async open(root: string, options: {watch?:boolean;initialize?:boolean} = {}) {
+  static async open(root: string, options: {watch?:boolean;initialize?:boolean;testPolicy?:ImplementationTestPolicy} = {}) {
     const engine = new Engine(await realpath(resolve(root)));
     try {
       if (options.initialize) await engine.store.initialize();
       engine.dna=await engine.store.readDna();
+      if(options.testPolicy){engine.testPolicy=implementationTestPolicySchema.parse(options.testPolicy);if(canonicalHash(engine.testPolicy.project)!==canonicalHash(engine.projectIdentity()))throw new Error('PROJECT_MISMATCH: test policy does not match this project/worktree');}
       engine.releaseLock=await acquireProjectLock(engine.root);
       await engine.store.recoverTransactions();
       engine.dna=await engine.store.readDna();
@@ -69,16 +75,26 @@ export class Engine extends EventEmitter {
   event(type:string,payload:Record<string,unknown>,actor:Actor=engineActor,correlation:string|null=null) {
     const event=this.journal.append(type,payload,actor,correlation);if(type==='verification.completed'&&typeof payload.evidence_id==='string'&&typeof payload.evidence_hash==='string')this.verifiedRecords.set(payload.evidence_id,payload.evidence_hash);this.emit('event',event);return event;
   }
-  capabilities() {return {schema:'0.1',languages:['TypeScript','JavaScript'],verification:['exact rational evaluation','typed dimensional validation','Z3 Boolean and linear arithmetic'],limitations:['Static analysis is incomplete for dynamic behavior.','A model result does not prove implementation conformance.','Only declared bindings connect mathematical laws to source.','No external commands or production execution are enabled.','Registry, Lean and temporal verification adapters are unavailable.']};}
+  capabilities() {return {schema:'0.1',languages:['TypeScript','JavaScript'],verification:['exact rational evaluation','typed dimensional validation','Z3 Boolean and linear arithmetic'],limitations:['Static analysis is incomplete for dynamic behavior.','A model result does not prove implementation conformance.','Only declared bindings connect mathematical laws to source.',this.testPolicy?'Only explicitly host-authorized implementation test profiles are enabled; production execution is unavailable.':'No external commands or production execution are enabled.','Registry, Lean and temporal verification adapters are unavailable.']};}
+  projectIdentity() { return { id: this.dna.identity.project_id, root: this.root, worktree_id: createHash('sha256').update(this.root).digest('hex').slice(0,24) }; }
+  private analysisFailed(error: unknown) {
+    const reason = error instanceof Error ? error.message : String(error);
+    this.analysisState = { ...this.analysisState, complete: false, reason };
+    this.diagnostics = [...new Set([...this.diagnostics, reason])];
+    this.event('analysis.failed', { message: reason, reconciliation_pending: true });
+  }
   private watch() {
     this.watcher=chokidar.watch(this.root,{ignoreInitial:true,followSymlinks:false,ignored:(path)=>/(^|[/\\])(node_modules|\.local|\.pnpm-store|dist|build|coverage|\.next)([/\\]|$)/.test(path)||/(^|[/\\])\.git[/\\](objects|logs)([/\\]|$)/.test(path),awaitWriteFinish:{stabilityThreshold:120,pollInterval:40}});
-    const schedule=()=>{clearTimeout(this.timer);this.timer=setTimeout(()=>void this.scan().catch(e=>{this.diagnostics=[String(e)];this.event('analysis.failed',{message:String(e)});}),150);};
+    const schedule=()=>{clearTimeout(this.timer);this.timer=setTimeout(()=>void this.scan().catch(()=>{}),150);};
     this.watcher.on('all',(_event,path)=>{if(!path.includes(`${sep}.clt${sep}artifacts${sep}`))schedule();});
-    this.watcher.on('error',error=>{this.diagnostics=[String(error)];this.event('analysis.failed',{message:String(error)});});
+    this.watcher.on('error',error=>{this.analysisFailed(error);schedule();});
     this.reconciliation=setInterval(schedule,15000);this.reconciliation.unref();
   }
   scan() {return this.serialized(()=>this.scanInternal(false));}
   private async scanInternal(initial: boolean) {
+    try { return await this.scanAuthoritative(initial); } catch(error) { this.analysisFailed(error); throw error; }
+  }
+  private async scanAuthoritative(initial: boolean) {
     const [dna,objects,config,git]=await Promise.all([this.store.readDna(),this.store.listObjects(),this.store.readConfig(),gitSnapshot(this.root)]);
     const files=await scanProject(this.root,config);
     const previous=new Map(this.files.map(f=>[f.path,f.hash]));
@@ -109,6 +125,7 @@ export class Engine extends EventEmitter {
       if(formalChanged&&!initial)this.event('dna.changed',{hash:canonicalHash(dna),revision:dna.revision,origin:'saved-records'});
       const affected=impact(this.graph,[...changed.map(f=>`file:${f.path}`),...deleted.map(p=>`file:${p}`)]);
       if(affected.direct.length||affected.transitive.length)this.event('graph.updated',{impact:affected});
+      this.analysisState={...this.analysisState,complete:!files.some(file=>file.parse_status==='too_large')&&!this.diagnostics.some(message=>message.includes('awaiting reconciliation')),reason:null};
       for(const proof of this.objects.filter(o=>o.kind==='proof')) {
         const reasons=this.staleReasons(proof);
         if(reasons.length)this.event('evidence.invalidated',{object_id:proof.id,reasons});
@@ -123,6 +140,8 @@ export class Engine extends EventEmitter {
       }
     }
     this.rebuildIndex();
+    const incomplete = this.files.some(file=>file.parse_status==='too_large') || this.diagnostics.some(message=>message.includes('awaiting reconciliation'));
+    this.analysisState = { complete: !incomplete, generation: Number(this.index.metadata().generation), last_success_at: new Date().toISOString(), reason: incomplete ? 'Some inputs exceeded scan limits or changed during scanning. Narrow scope or rescan before relying on this snapshot.' : null };
     return {files:files.length,changed:changed.map(f=>f.path),deleted,diagnostics:this.diagnostics};
   }
   rebuildIndex(){this.index.rebuild(this.objects,this.files,this.journal.replay(Math.max(0,this.journal.lastSeq-10000),10000));return this.index.metadata();}
@@ -134,33 +153,71 @@ export class Engine extends EventEmitter {
   }
   staleReasons(proof:CltObject):string[] {
     const reasons:string[]=[];
+    if(!this.analysisState.complete)reasons.push('Analysis incomplete: ' + this.analysisState.reason);
     const recorded=this.verifiedRecords.get(proof.id);
-    if(recorded&&recorded!==canonicalHash(proof))reasons.push('Evidence record changed since engine verification');
+    if(recorded&&recorded!==canonicalHash(Object.fromEntries(Object.entries(proof).filter(([key])=>key!=='effective_status'&&key!=='record_hash'))))reasons.push('Evidence record changed since engine verification');
     const ext=proof.extensions as Record<string,unknown>|undefined;
     const sourceInputs=ext?.source_inputs as Record<string,string>|undefined;
     for(const [path,hash]of Object.entries(sourceInputs??{}))if(this.files.find(f=>f.path===path)?.hash!==hash)reasons.push(`Source changed: ${path}`);
     const objectInputs=ext?.object_inputs as Record<string,string>|undefined;
     for(const [id,hash]of Object.entries(objectInputs??{}))if(canonicalHash(this.objects.find(o=>o.id===id)??null)!==hash)reasons.push(`Formal input changed: ${id}`);
+    const receipt=implementationTestReceiptSchema.safeParse(ext?.implementation_test);
+    if(ext?.implementation_test&&!receipt.success)reasons.push('Implementation test receipt is invalid or requires a newer adapter');
+    const implementation=receipt.success?receipt.data:undefined;
+    if(implementation){const profile=this.testPolicy?.profiles.find(profile=>profile.id===implementation.profile_id);if(!profile||canonicalHash(profile)!==implementation.profile_hash)reasons.push('Implementation test profile changed or is unavailable; replay needs the reviewed host policy');}
     return reasons;
   }
-  evidenceStatus(proof:CltObject){const trusted=this.verifiedRecords.get(proof.id)===canonicalHash(proof);return {evidence:this.staleReasons(proof).length?'stale':trusted?String(proof.result):'unverified',implementation_conformance:'unknown',stale_reasons:this.staleReasons(proof),authority:trusted?'engine_recorded_check':'unvalidated_declared_record'};}
-  snapshot() {return {schema_version:'0.1',project:{root:this.root,id:this.dna.identity.project_id,name:this.dna.identity.name},dna:this.dna,dna_hash:canonicalHash(this.dna),objects:this.objects.map(o=>({...o,record_hash:canonicalHash(o),effective_status:o.kind==='proof'?this.evidenceStatus(o):o.status})),files:this.files,graph:this.graph,git:this.git,diagnostics:this.diagnostics,last_seq:this.journal.lastSeq,capabilities:this.capabilities()};}
-  context(query:string,maxTokens=3000) {
-    if(!Number.isSafeInteger(maxTokens)||maxTokens<64||maxTokens>32000)throw new Error('INVALID_BUDGET: max_tokens must be 64..32000');
-    const matches=this.index.search(query,50);
-    const mandatory=this.objects.filter(o=>o.kind==='law'&&o.enforcement_mode==='enforced');
-    const selected:unknown[]=[];let size=0;
-    const seen=new Set<string>();let overflow=false;
-    for(const object of [...mandatory,...matches.map(m=>this.objects.find(o=>o.id===m.id)).filter((x):x is CltObject=>Boolean(x))]) {
-      if(seen.has(object.id))continue;seen.add(object.id);
-      const compact={id:object.id,revision:object.revision,kind:object.kind,name:object.name,description:object.description,expression:object.expression,dependencies:object.dependencies,status:object.status};
-      const cost=Math.ceil(JSON.stringify(compact).length/4);
-      if(size+cost>maxTokens){overflow=true;continue;}size+=cost;selected.push(compact);
-    }
-    return {task:query,records:selected,estimated_tokens:size,token_count_method:'characters_divided_by_four_estimate',truncated:overflow,mandatory_constraints_overflow:mandatory.some(o=>!selected.some(x=>(x as {id:string}).id===o.id)),dna_hash:canonicalHash(this.dna),unknowns:this.capabilities().limitations,cursor:null};
+  evidenceStatus(proof:CltObject){
+    const trusted=this.verifiedRecords.get(proof.id)===canonicalHash(Object.fromEntries(Object.entries(proof).filter(([key])=>key!=='effective_status'&&key!=='record_hash'))), reasons=this.staleReasons(proof);
+    const implementation=proof.method==='test'&&implementationTestReceiptSchema.safeParse(proof.extensions?.implementation_test).success;
+    return {evidence:reasons.length?'stale':trusted?(implementation&&proof.result==='passed'?'tested':String(proof.result)):'unverified',implementation_conformance:trusted&&!reasons.length&&implementation&&proof.result==='passed'?'supported_by_tests':'unknown',stale_reasons:reasons,authority:trusted?'engine_recorded_check':'unvalidated_declared_record'};
   }
+  implementationProfiles(){return (this.testPolicy?.profiles??[]).map(profile=>({id:profile.id,name:profile.name,hash:canonicalHash(profile),subject_ids:profile.subject_ids,source_paths:profile.source_paths,required:profile.required}));}
+  implementationCheck(input:{project:ReturnType<Engine['projectIdentity']>;profile_id:string;expected_profile_hash:string;evolution_id?:string}) {return this.serialized(async()=>{
+    if(canonicalHash(input.project)!==canonicalHash(this.projectIdentity()))throw new Error('PROJECT_MISMATCH: reconnect to the correct project/worktree before running tests');
+    const profile=this.testPolicy?.profiles.find(profile=>profile.id===input.profile_id);
+    if(!profile)throw new Error('TEST_ADAPTER_REQUIRED: no such host-authorized implementation test profile; repository configuration cannot enable commands');
+    if(canonicalHash(profile)!==input.expected_profile_hash)throw new Error('CONFLICT: implementation test profile changed; review it again');
+    await this.scanInternal(false);
+    if(!this.analysisState.complete)throw new Error('RECONCILIATION_REQUIRED: tests need a complete input snapshot');
+    if(input.evolution_id)await this.requireEvolution(input.evolution_id);
+    const requirements:CltObject[]=[];
+    for(const ref of profile.requirement_refs){const current=this.objects.find(object=>object.id===ref.id);if(!current||current.revision!==ref.revision||canonicalHash(current)!==ref.hash||current.status?.adoption!=='confirmed'||profile.subject_ids.includes(ref.id))throw new Error('REQUIREMENT_REVIEW_REQUIRED: independent requirement '+ref.id+' is changed, missing or not confirmed');requirements.push(current);}
+    const subjects=profile.subject_ids.map(id=>{const object=this.objects.find(object=>object.id===id);if(!object||object.kind!=='law')throw new Error('NOT_FOUND: test subject '+id);return object;});
+    const sourceInputs=Object.fromEntries(profile.source_paths.map(path=>{const file=this.files.find(file=>file.path===path);if(!file?.hash)throw new Error('REPLAY_INPUT_REQUIRED: declared test input is unavailable: '+path);return[path,file.hash];}));
+    const objectInputs=Object.fromEntries([...subjects,...requirements].map(object=>[object.id,canonicalHash(object)]));
+    this.event('verification.started',{profile_id:profile.id,method:'test'},engineActor,input.evolution_id??null);
+    const execution=await executeTestProfile(this.root,profile);
+    await this.scanInternal(false);
+    const changed=Object.entries(sourceInputs).some(([path,hash])=>this.files.find(file=>file.path===path)?.hash!==hash)||Object.entries(objectInputs).some(([id,hash])=>canonicalHash(this.objects.find(object=>object.id===id)??null)!==hash);
+    if(changed){execution.outcome='input_changed';execution.limitations.push('Declared source or canonical inputs changed during execution. Review and rerun.');}
+    const artifact=await this.store.putArtifact(JSON.stringify({...execution,project:this.projectIdentity(),source_inputs:sourceInputs,object_inputs:objectInputs,requirement_refs:profile.requirement_refs}));
+    const proof=createObject('proof',`PRO-${randomUUID()}`,`Implementation check: ${profile.name}`,{
+      claim:'Outcome of declared implementation tests against the pinned independent requirement. No universal equivalence claim.',
+      subject_refs:subjects.map(object=>({id:object.id,revision:object.revision,hash:canonicalHash(object)})),
+      assumptions:profile.requirement_refs,method:'test',backend:'clt-host-test-adapter',backend_version:'1',input_hashes:objectInputs,
+      artifact_hashes:[artifact.hash],result:execution.outcome,checked_at:new Date().toISOString(),limitations:execution.limitations,
+      implementation_scope:profile.source_paths,replay_instructions:'Restore the exact recorded source/model/requirement hashes, executable and reviewed host profile; run implementation-check with the recorded profile ID/hash. Dependencies outside declared scope are not captured.',
+      extensions:{source_inputs:sourceInputs,object_inputs:objectInputs,implementation_test:implementationTestReceiptSchema.parse({adapter_version:1,profile_id:profile.id,profile_hash:canonicalHash(profile),outcome:execution.outcome,exit_code:execution.exit_code,signal:execution.signal,duration_ms:execution.duration_ms,artifact_hash:artifact.hash})},
+    },engineActor);
+    // Retain the original pins when a manual edit changed inputs during execution.
+    proof.subject_refs=subjects.map(object=>({id:object.id,revision:object.revision,hash:canonicalHash(object)}));
+    const dna=await this.store.readDna();
+    const mutations:{object:CltObject;expected:{expectedRevision:number;expectedHash?:string}}[]=[{object:proof,expected:{expectedRevision:0}}];
+    if(input.evolution_id){const evolution=await this.requireEvolution(input.evolution_id);mutations.push({object:{...evolution,revision:evolution.revision+1,evidence:[...(evolution.evidence as Ref[]),{id:proof.id,revision:proof.revision,hash:canonicalHash(proof)}]},expected:{expectedRevision:evolution.revision,expectedHash:canonicalHash(evolution)}});}
+    await this.store.applyBatch(mutations,{dna:{...dna,revision:dna.revision+1,proof_refs:[...dna.proof_refs,{id:proof.id,revision:proof.revision,hash:canonicalHash(proof)}]},expected:{expectedRevision:dna.revision,expectedHash:canonicalHash(dna)}});
+    this.event('verification.completed',{evidence_id:proof.id,evidence_hash:canonicalHash(proof),profile_id:profile.id,result:execution.outcome,method:'test'},engineActor,input.evolution_id??null);
+    await this.scanInternal(false);return {...proof,effective_status:this.evidenceStatus(proof)} as CltObject & {effective_status:ReturnType<Engine['evidenceStatus']>};
+  });}
+
+  diagnosticSummary(){return {format:'clt-diagnostics-v1',runtime:{node:process.version,platform:process.platform,arch:process.arch},project_fingerprint:canonicalHash(this.projectIdentity()),dna_hash:canonicalHash(this.dna),analysis:{complete:this.analysisState.complete,generation:this.analysisState.generation,last_success_at:this.analysisState.last_success_at},counts:{records:this.objects.length,files:this.files.length,diagnostics:this.diagnostics.length,stale_evidence:this.objects.filter(object=>object.kind==='proof'&&this.staleReasons(object).length>0).length,implementation_profiles:this.implementationProfiles().length},file_statuses:Object.fromEntries(['parsed','unsupported','syntax_error','too_large'].map(status=>[status,this.files.filter(file=>file.parse_status===status).length])),last_seq:this.journal.lastSeq,redaction:'Names, paths, source contents, record contents, event payloads, command arguments, environment values and session credentials are excluded. No upload or telemetry occurs.'};}
+  snapshot() {return {schema_version:'0.1',project:{...this.projectIdentity(),name:this.dna.identity.name},analysis:this.analysisState,implementation_profiles:this.implementationProfiles(),index:this.index.metadata(),dna:this.dna,dna_hash:canonicalHash(this.dna),objects:this.objects.map(o=>({...o,record_hash:canonicalHash(o),effective_status:o.kind==='proof'?this.evidenceStatus(o):o.status})),files:this.files,graph:this.graph,git:this.git,diagnostics:this.diagnostics,last_seq:this.journal.lastSeq,capabilities:this.capabilities()};}
+  context(query:string,maxTokens=3000,options:ContextOptions={}) { return buildContext(this,query,maxTokens,options); }
   analyzeImpact(ids:string[]=[],paths:string[]=[],maxDepth=12){return impact(this.graph,[...ids,...paths.map(p=>`file:${p}`)],maxDepth);}
   upsert(object:CltObject,expectedRevision:number,evolutionId?:string,actor:Actor={type:'agent',id:'declared-local-agent'},expectedHash?:string) {return this.serialized(async()=>{
+    if(!this.analysisState.complete)throw new Error('RECONCILIATION_REQUIRED: complete a successful scan before changing records');
+    await this.scanInternal(false);
+    if(!this.analysisState.complete)throw new Error('RECONCILIATION_REQUIRED: complete a successful scan before changing records');
     if(object.kind==='evolution')throw new Error('USE_EVOLUTION_API: evolution lifecycle is managed by the engine');
     if(object.kind==='proof')throw new Error('USE_VERIFICATION_API: externally declared proof claims require a validation adapter');
     if(object.kind==='law'){
@@ -170,6 +227,11 @@ export class Engine extends EventEmitter {
     if(evolutionId)await this.requireEvolution(evolutionId);
     const before=await this.store.getObject(object.id);
     if(expectedHash&&(!before||canonicalHash(before)!==expectedHash))throw new Error('CONFLICT: canonical content changed; reload the record before writing');
+    if(object.kind==='law'&&object.status?.adoption&&object.status.adoption!==object.intended_status)throw new Error('INVALID_ADOPTION: law adoption and intended status must agree');
+    if(before?.kind==='law'&&before.intended_status==='rejected'&&object.intended_status==='confirmed')throw new Error('REVIEW_REQUIRED: re-propose a rejected rule before confirming it in a separate review');
+    if(before?.kind==='law'&&before.intended_status!=='confirmed'&&object.intended_status==='confirmed'){
+      for(const binding of this.objects.filter(candidate=>candidate.kind==='binding'&&(candidate.subject_ref as Ref)?.id===object.id)){const path=String(binding.relative_path);const current=await readFile(await this.sourcePath(path)).then(bytes=>'sha256:'+createHash('sha256').update(bytes).digest('hex'));if(current!==binding.source_hash)throw new Error('CONFLICT: inspected source changed: '+path+'; refresh the source binding and review again');}
+    }
     if(before?.kind==='law'&&before.enforcement_mode==='enforced')throw new Error('REVIEW_REQUIRED: modifying an existing enforced law requires a human approval adapter');
     const mutations=[{object,expected:{expectedRevision,expectedHash:before?canonicalHash(before):undefined}}];
     const dna=await this.store.readDna();const section=sections[object.kind];
@@ -181,6 +243,30 @@ export class Engine extends EventEmitter {
     this.event(object.kind==='law'?'law.changed':`${object.kind}.updated`,{object_id:object.id,revision:object.revision,declared_actor:actor},actor,evolutionId??null);
     await this.scanInternal(false);return object;
   });}
+  captureRule(value: RuleCaptureInput) {return this.serialized(async()=>{
+    const input=ruleCaptureSchema.parse(value);
+    // Check identity before reading any further project data or performing a scan.
+    if(canonicalHash(input.project)!==canonicalHash(this.projectIdentity()))throw new Error('PROJECT_MISMATCH: reconnect to the selected project and worktree before saving');
+    await this.scanInternal(false);
+    if(!this.analysisState.complete)throw new Error('RECONCILIATION_REQUIRED: complete a successful scan before saving a rule');
+    const dna=await this.store.readDna();
+    if(input.expected_dna_hash!==canonicalHash(dna))throw new Error('CONFLICT: project knowledge changed; refresh and review again');
+    const source=input.source?this.files.find(file=>file.path===input.source!.path):undefined;
+    if(input.source&&(!source||source.hash!==input.source.hash))throw new Error('CONFLICT: inspected source changed; refresh the source hash and review again');
+    if(input.model){const checked=validate(input.model.expression,input.model.variables);if(!checked.valid)throw new Error('INVALID_MODEL: '+checked.errors.map(error=>error.message).join('; '));}
+    const duplicates=this.objects.filter(object=>(object.kind==='law'||object.kind==='problem')&&(object.name.toLocaleLowerCase()===input.name.toLocaleLowerCase()||object.kind==='law'&&input.model&&canonicalHash({expression:object.expression,variables:object.variables,scope:object.scope})===canonicalHash({expression:input.model.expression,variables:input.model.variables,scope:input.source?[input.source.path]:[]})));
+    if(duplicates.length)throw new Error('DUPLICATE_KNOWLEDGE: inspect existing records before creating another: '+duplicates.map(object=>object.id).join(', '));
+    const records=capturedRecords(input,source);
+    let nextDna={...dna,revision:dna.revision+1};
+    for(const record of records){const section=sections[record.kind];if(section)nextDna={...nextDna,[section]:[...(nextDna[section] as Ref[]),{id:record.id,revision:record.revision,hash:canonicalHash(record)}]};}
+    const history=await this.store.historicalObjects();
+    const issues=(await this.referenceIssues([...new Map([...history,...this.objects,...records].map(object=>[`${object.id}@${object.revision}`,object])).values()],nextDna)).issues;
+    if(issues.length)throw new Error('INVALID_REFERENCES: '+issues.map(issue=>issue.message).join('; '));
+    await this.store.applyBatch(records.map(object=>({object,expected:{expectedRevision:0}})),{dna:nextDna,expected:{expectedRevision:dna.revision,expectedHash:canonicalHash(dna)}});
+    this.event('rule.captured',{object_ids:records.map(object=>object.id),origin:input.origin,adoption:input.adoption,implementation_conformance:'unknown'});
+    await this.scanInternal(false);
+    return {records,project:this.projectIdentity(),dna_hash:canonicalHash(this.dna)};
+  });}
   private async refreshDnaRef(object:CltObject) {
     const section=sections[object.kind];if(!section)return;
     const dna=await this.store.readDna();const refs=(dna[section] as {id:string;revision:number;hash?:string}[]).filter(r=>r.id!==object.id);
@@ -190,6 +276,7 @@ export class Engine extends EventEmitter {
   formalize(request:string,actor?:Actor) {const object={...envelope('problem',request.slice(0,100),actor),original_request:request,goal:request,scope:[],known_entities:[],inputs:{},outputs:{},assumptions:[],unknowns:['Acceptance criteria and domain assumptions require confirmation.'],relevant_knowledge_refs:[],proposed_law_refs:[],acceptance_criteria:[],owner:actor?.id??'unknown',problem_status:'proposed'} as unknown as CltObject;return this.upsert(object,0,undefined,actor);}
   private manifest() {return {git:this.git,files:this.files.map(f=>({path:f.path,hash:f.hash})),objects:this.objects.filter(o=>o.kind!=='evolution').map(o=>({id:o.id,revision:o.revision,hash:canonicalHash(o)}))};}
   beginEvolution(intent:string,expectedDnaHash:string,actor:Actor={type:'agent',id:'declared-local-agent'},problemRef?:unknown) {return this.serialized(async()=>{
+    if(!this.analysisState.complete)throw new Error('RECONCILIATION_REQUIRED: complete a successful scan before starting an evolution');
     if(expectedDnaHash!==canonicalHash(await this.store.readDna()))throw new Error('CONFLICT: DNA changed');
     const pinnedProblem=await this.pinProblem(problemRef);
     const manifest=this.manifest();const artifact=await this.store.putArtifact(JSON.stringify(manifest));
@@ -221,9 +308,14 @@ export class Engine extends EventEmitter {
     const result:EvolutionReadiness={evolution_id:e.id,revision:e.revision,state:String(e.state),can_finalize:false,blockers:[],warnings:[],unresolved:[],source_changes:[],reference_resolutions:[]};
     const block=(code:string,message:string)=>result.blockers.push({code,message});
     if(['finalized','aborted','rejected'].includes(String(e.state))){block('IMMUTABLE','evolution is closed');return result;}
-    const checks:CltObject[]=[];
+    if(!this.analysisState.complete)block('RECONCILIATION_REQUIRED','Analysis is incomplete; rescan before finalizing.');
+    let checks:CltObject[]=[];
     for(const reference of e.evidence as Ref[]){const proof=this.objects.find(object=>object.id===reference.id&&object.revision===reference.revision&&object.kind==='proof');if(!proof){block('VERIFICATION_REQUIRED',`missing evidence ${reference.id}@${reference.revision}`);continue;}checks.push(proof);}
-    if(checks.some(proof=>this.staleReasons(proof).length||['failed','invalid','counterexample','inconsistent_assumptions'].includes(String(proof.result))))block('VERIFICATION_REQUIRED','evidence is failed or stale');
+    const latest=new Map<string,CltObject>();
+    for(const proof of checks){const test=proof.extensions?.implementation_test as {profile_id?:string}|undefined;const key=test?'test:'+test.profile_id:canonicalHash({method:proof.method,subjects:(proof.subject_refs as Ref[]).map(ref=>ref.id).sort(),inputs:proof.extensions?.inputs??null});latest.set(key,proof);}
+    if(latest.size<checks.length)result.warnings.push(`${checks.length-latest.size} earlier checks are retained in history; readiness uses the latest check for each subject/input or implementation profile.`);
+    checks=[...latest.values()];
+    if(checks.some(proof=>this.staleReasons(proof).length||['failed','invalid','counterexample','inconsistent_assumptions','timeout','output_limit','missing_runner','launch_failed','input_changed'].includes(String(proof.result))))block('VERIFICATION_REQUIRED','evidence is failed or stale');
     if(checks.some(proof=>this.verifiedRecords.get(proof.id)!==canonicalHash(proof)))block('VERIFICATION_REQUIRED','evidence was not verified by the engine');
     const changed=(e.semantic_changes as {object_ref:Ref}[]).map(change=>this.objects.find(object=>object.id===change.object_ref.id)).filter((object):object is CltObject=>Boolean(object));
     const mandatory=changed.filter(object=>object.kind==='law'&&object.enforcement_mode==='enforced');
@@ -243,14 +335,22 @@ export class Engine extends EventEmitter {
       for(const issue of finalIssues)if(!validation.issues.some(previous=>previous.code===issue.code&&previous.object_id===issue.object_id&&previous.path===issue.path&&previous.message===issue.message))block('VALIDATION_REQUIRED',issue.message);
     }catch(error){const message=error instanceof Error?error.message:String(error);const split=message.indexOf(': ');block(split>0?message.slice(0,split):'VALIDATION_REQUIRED',split>0?message.slice(split+2):message);}
     try{result.source_changes=await this.evolutionSourceChanges(e);}catch(error){block('BASE_SNAPSHOT_REQUIRED',error instanceof Error?error.message:String(error));}
+    for(const profile of this.testPolicy?.profiles.filter(profile=>profile.required)??[]){
+      const relevant=(e.semantic_changes as {object_ref:Ref}[]).some(change=>profile.subject_ids.includes(change.object_ref.id))||result.source_changes.some(change=>profile.source_paths.includes(change.path));
+      if(relevant&&!checks.some(proof=>proof.method==='test'&&proof.result==='passed'&&(proof.extensions?.implementation_test as {profile_id?:string}|undefined)?.profile_id===profile.id&&!this.staleReasons(proof).length))block('IMPLEMENTATION_TEST_REQUIRED','Current passing implementation evidence required: '+profile.name);
+    }
     result.unresolved=[...new Set([...(e.unresolved as string[]??[]),...checks.filter(proof=>['unknown','unsupported','timeout'].includes(String(proof.result))).map(proof=>`Unresolved check ${proof.id}: ${proof.result}`)])];
     if(result.source_changes.length&&!checks.length)result.unresolved.push('Source changed without implementation verification.');
     if(result.unresolved.length)result.warnings.push('Finalizing records completion; unresolved checks remain recorded and do not become proven.');
     if(validation.resolutions.length)result.warnings.push('An older finalized evolution has an unpinned problem reference resolved from its checksum-verified source snapshot. Its saved history is unchanged.');
     result.can_finalize=result.blockers.length===0;return result;
   }
-  verify(ids:string[],inputs?:Record<string,string|number|boolean>,evolutionId?:string) {return this.serialized(async()=>{
+  verify(ids:string[],inputs?:Record<string,string|number|boolean>,evolutionId?:string,expectedSubjects?:{id:string;revision?:number;hash?:string}[]) {return this.serialized(async()=>{
+    await this.scanInternal(false);
+    if(!this.analysisState.complete)throw new Error('RECONCILIATION_REQUIRED: verification needs a complete input snapshot');
     if(evolutionId)await this.requireEvolution(evolutionId);
+    for(const id of ids)if(!this.objects.some(object=>object.id===id&&object.kind==='law'))throw new Error('NOT_FOUND: law '+id);
+    for(const ref of expectedSubjects??[]){const current=this.objects.find(object=>object.id===ref.id&&object.kind==='law');if(!current||ref.revision!==undefined&&ref.revision!==current.revision||ref.hash!==undefined&&ref.hash!==canonicalHash(current))throw new Error('CONFLICT: reviewed law changed; reload before checking');}
     const laws=this.objects.filter(o=>o.kind==='law'&&(!ids.length||ids.includes(o.id)));const results:CltObject[]=[];
     for(const law of laws){
       this.event('verification.started',{object_id:law.id},engineActor,evolutionId??null);

@@ -7,7 +7,7 @@ The white paper is research context; the build specification is the architectura
 | 1 | Versioned contracts, safe YAML, canonical hashes, expression grammar | Complete for 0.1 | 30 conformance tests; 19 generated schemas; 12 record-kind fixtures |
 | 2 | Canonical store, derived SQLite, analysis, durable events, kernel, evolution, local API | Working bounded alpha | Real Z3, source impact/staleness, immutable history, index restart/rebuild, write-ahead recovery, security and pricing regressions pass; broader branch-switch/concurrency acceptance remains |
 | 3 | Local CLI lifecycle and inspection | Working bundled runtime | Fresh-project CLI lifecycle tests, runnable bundled CLI, locked isolated production install with real solver and Explorer start/stop; Windows/Linux acceptance remains |
-| 4 | Full MCP workflow over shared engine | Working protocol implementation | Independent official-SDK stdio client exercises all ten workflow tools, actual Z3, decisions, finalization and resources; 14 tools registered; installed agent-client configuration remains a user setup step |
+| 4 | Full MCP workflow over shared engine | Working protocol implementation | Independent official-SDK stdio client exercises all ten workflow tools, actual Z3, decisions, finalization and resources; 15 tools registered; installed agent-client configuration remains a user setup step |
 | 5 | Four-view Explorer connected to live records | Browser verified alpha | All four views inspected; real model result updates live; authenticated session, desktop/mobile, light/dark and console checks pass; broader accessibility/interaction acceptance remains |
 | 6 | VS Code integration | VSIX built; host gate pending | Shared Explorer, secure bridge and path tests pass; VSIX archive inspected; actual IDE installation/source navigation/lifecycle smoke not run |
 | 7 | Offline versioned knowledge reuse | Local package pathway complete | Eight import/export/tamper/privacy/reuse tests; rental and hospital share exact interval knowledge pins; registry hosting and signatures remain unsupported |
@@ -50,3 +50,23 @@ Detailed evidence is recorded in [VALIDATION.md](VALIDATION.md). This is an inte
 ## Research and release limits
 
 No efficiency benchmarks, cross-platform certification, arbitrary program equivalence, complete semantic inference, empirical physical validation, or scientific novelty are claimed. Acceptance targets in the brief become claims only after measured tests. Optional registry hosting, Lean certificates, other language adapters and production execution require separate work.
+
+## Improvement specification v1.0 — 2 December 2026
+
+The [requirement-by-requirement tracker](IMPROVEMENT_TRACKER.md) records M0–M4
+owners, dependencies, implementation state, evidence and unresolved acceptance.
+The current delivery extends the existing application with a resumable manual
+first-rule workflow, source/revision-checked capture and adoption, richer bounded
+agent context, explicit incomplete scans, plain-language evidence and a separate
+host-authorized implementation test adapter. See its [operator guide](IMPLEMENTATION_TESTS.md)
+and [versioned contract](../specifications/implementation-tests.md).
+
+Required implementation tests participate in finalization readiness. Earlier
+checks remain immutable and inspectable when a later rerun supersedes them for
+the same subject/inputs or profile. The new CI configuration checks schemas,
+tests, types and application bundles in disposable test homes. Its presence is
+not evidence of a successful remote CI run or a signed installer.
+
+The [release checklist](RELEASE_CHECKLIST.md) remains open. Human governance,
+complete recovery/backup acceptance, clean-machine/native-host qualification,
+performance baselines and participant/impact studies have not been completed.

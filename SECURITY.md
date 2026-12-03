@@ -33,3 +33,21 @@ For interleaved writes from concurrent engines, stop all engines and preview `cl
 If the engine reports a stale lock, verify the recorded process is no longer alive before changing lock files. PID reuse is handled conservatively. Never run destructive Git reset as an automatic recovery action.
 
 Stale engine locks are reclaimed under an exclusive `.clt/.local/engine.lock.recovery` guard. If a process crashes during this brief operation, subsequent startup fails closed; inspect the guard's recorded PID and verify that process has exited before removing the guard and retrying.
+
+## Optional implementation test execution
+
+Model/evaluation profiles never run repository commands. The separate host test
+adapter is disabled unless the launching host explicitly supplies a reviewed,
+project/worktree-bound policy. Repository YAML and MCP requests cannot register
+commands. CLI policy files must resolve outside the selected project and startup
+requires the previewed policy hash. This is host opt-in, not authenticated human
+approval or an OS sandbox; trusted test processes retain the launching account's
+permissions. Enforced-law governance still requires its missing dedicated adapter.
+
+Arguments are arrays with `shell: false`; the environment is an exact allowlist.
+The adapter checks executable hashes, declared source/requirement pins, time and
+output limits, then revalidates inputs before recording success. All execution
+outcomes and bounded output stay local. Avoid secrets in arguments/environment
+or runner output. See [the threat model](specifications/implementation-tests.md)
+for resource and replay limitations. Redacted diagnostic export uses a whitelist
+and requires a user preview/download; it performs no network publication.

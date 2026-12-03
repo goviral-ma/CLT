@@ -67,9 +67,12 @@ function StartHere() {
 function FirstProject() {
   const steps = [
     ['Add your project', 'In CLT desktop, choose Add project and select your software’s folder. Review initialization. CLT adds a .clt folder for its records alongside your code.'],
-    ['Connect your agent', 'Open Agents & MCP. Choose your agent, review the settings and apply them. MCP is simply the connection to CLT’s tools. Restart or reload the agent if needed.'],
+    ['Capture one rule manually', 'Open Explorer → Your first rule. Choose a feature or source file, state what must stay true, preserve assumptions and unknowns, then review before saving. The local draft can be paused and resumed without an external agent.'],
+    ['Connect your agent (optional)', 'Open Agents & MCP. Choose your agent, review the settings and apply them. MCP is simply the connection to CLT’s tools. Restart or reload the agent if needed.'],
     ['Ask it to look around', 'Choose Work with agent, then Discover laws & equations. Start with a small part of the project, such as pricing or a calculation.'],
     ['Review and send', 'Open Codex and send the prepared draft. With Cursor or Claude, copy the instructions and paste them into the agent. Claude also needs separately approved access to your project files; connecting CLT alone does not provide that access. Opening an app does not send a message.'],
+    ['Run a supported check', 'In Your first rule, supply explicit inputs for a calculation or check a supported Boolean model property. Read what the result establishes: model evidence is separate from implementation testing.'],
+    ['Observe a controlled edit', 'Save a small reversible source edit in your usual editor and inspect which earlier evidence became stale. Rerun a scoped implementation test to detect a source defect; a stale warning alone does not detect the defect.'],
     ['Read what it found', 'Return to Explorer and open System. Read each proposed rule, its assumptions, source link and evidence. Ask the agent to explain anything unclear in everyday words.'],
   ];
   return <><p className="clt-guide-lead">Try understanding one part before changing it.</p><p>These steps use the macOS desktop app. A browser Explorer can show records, but it cannot open a local agent for you.</p><ol className="clt-guide-steps">{steps.map(([title, description], index) => <li key={title}><span className="clt-guide-step-number" aria-hidden="true">{index + 1}</span><strong>{title}</strong><p>{description}</p></li>)}</ol>

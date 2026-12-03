@@ -1,0 +1,506 @@
+CLT USABILITY RELIABILITY AND IMPACT SPECIFICATION
+Document version 1.0
+Date 2 December 2026
+Status Proposed implementation requirements
+Audience CLT maintainers, product designers, engineers and coding agents
+
+1. PURPOSE AND RELATION TO THE ORIGINAL CONCEPT
+
+This specification defines how to improve the CLT application and repository
+in three areas: everyday usability, production readiness and demonstrated
+impact. It extends CLT_Build_Specification_v0.1.txt. It does not replace the
+original architecture or declare that the improvements are implemented.
+
+CLT remains a local-first formal knowledge layer for existing projects. It
+preserves system structure, laws, assumptions, decisions, evidence and semantic
+history so that humans and agents can inspect, check and reuse knowledge.
+Mathematical reduction, composition and knowledge conservation remain central.
+The project must not become only a chat history store or a test dashboard.
+
+The product direction is to make this architecture easier to use and more
+dependable, then measure whether its benefits justify its costs. Simplify
+interaction without removing formal meaning or hiding uncertainty.
+
+MUST means required for the corresponding milestone. SHOULD means the default
+unless a recorded engineering decision explains an alternative. MAY means
+optional. Document version 1.0 does not change the runtime schema version.
+
+The original brief defines architectural intent. specifications/ defines
+implemented data semantics. docs/IMPLEMENTATION.md and docs/VALIDATION.md track
+delivery and evidence. Proposed contracts below require implementation and
+compatibility review before becoming runtime guarantees. Differences between
+intent and delivered behavior must remain explicit.
+
+2. ARCHITECTURAL REQUIREMENTS THAT MUST BE PRESERVED
+
+CORE-01 All seven pillars must remain accessible and connected:
+  1. System DNA for canonical system identity and structure.
+  2. The Universal Mathematical Knowledge Base for reusable knowledge.
+  3. Problem formalization for explicit requirements and unknowns.
+  4. The mathematical kernel for supported deterministic checks and adapters.
+  5. The reasoning protocol for inspectable rationale and evidence.
+  6. The evolution protocol for immutable semantic history.
+  7. Human interaction for understanding, review and governance.
+
+CORE-02 Canonical restricted YAML and durable evidence/history remain the
+authority. SQLite remains rebuildable. CLI, MCP, desktop and Explorer use the
+same engine semantics. Ordinary source remains editable in existing tools.
+
+CORE-03 Preserve entities, assumptions, states, transformations, objectives,
+laws, knowledge, problems, evidence, decisions, evolutions and source bindings.
+Not every task needs a new record of every kind. Existing knowledge must be
+reused when applicable instead of duplicated to complete a checklist.
+
+CORE-04 Preserve separate dimensions for origin, adoption, binding, evidence and
+implementation conformance. An observed behavior is not automatically an
+approved requirement. An adopted policy is not automatically a theorem.
+
+CORE-05 A model proof is conditional on its encoding and assumptions. It must
+never imply source equivalence, transaction safety, empirical validity or
+operational safety without separate scoped evidence. Unknown, unsupported,
+timeout, inconsistent assumptions and counterexample remain distinct outcomes.
+
+CORE-06 Core inspection, storage, search and supported verification must work
+offline without an AI subscription. External agents remain optional. Ordinary
+background monitoring must not trigger external model calls or publication.
+
+CORE-07 Advanced simulation, optimization, temporal reasoning, additional
+languages and proof backends remain extension paths. They must not be removed
+from the architecture or presented as delivered before their acceptance gates.
+
+3. DELIVERY SCOPE
+
+Deliver improvements incrementally in the current repository. Reuse the
+desktop app, shared Explorer, existing guide, engine, CLI, MCP integration and
+examples. Do not replace them with parallel implementations.
+
+The initial supported production candidate is macOS Apple Silicon. Other
+platforms remain explicitly experimental until their own acceptance evidence
+exists. Existing browser and CLI workflows must continue to function.
+
+Cloud hosting, a mandatory embedded AI assistant, a new IDE, arbitrary program
+verification, a public knowledge registry and automatic production execution
+are outside these milestones. Their absence must not block local workflows.
+
+4. FIRST USE AND EVERYDAY WORK
+
+UX-01 Extend the existing guide with a resumable first-project workflow:
+  1. Open a project and show its exact path and connection state.
+  2. Explain initialization and preview files/configuration to be added.
+  3. Select one feature, rule or calculation to understand.
+  4. Discover candidate knowledge with an agent or enter it manually.
+  5. Review the rule, assumptions, source links and missing information.
+  6. Run one supported check and inspect what its result establishes.
+  7. Make a controlled edit and inspect the resulting evidence status.
+
+The workflow must be cancellable and resumable without losing existing work.
+It must not require documenting the entire project before providing value.
+Agent configuration changes retain their existing explicit preview and review.
+
+UX-02 Basic editing must ask concrete questions: What must stay true? Under
+which assumptions? Where is it implemented? How can it be checked? Structured
+records are generated through validated engine operations. Experts can inspect
+and edit formulas, YAML, references and metadata through deeper controls.
+
+UX-03 Preserve System, Activity, Evolution and Knowledge as the main views.
+Use contextual panels for onboarding, proposal review and issue remediation.
+Every original record kind must remain reachable through search or drill-down.
+
+UX-04 Show evidence in plain language with an expandable technical explanation.
+For example: Model property established under two assumptions; implementation
+not verified. Or: This check needs rerunning because pricing.ts changed.
+Show the exact changed inputs, historical result and possible next actions.
+Color alone must not communicate status.
+
+UX-05 Relevant tasks must expose affected rules, current evidence, unresolved
+questions and next actions. Group repeated file events without losing access
+to the underlying journal. Do not fabricate task progress or agent activity.
+
+UX-06 Cosmetic and structural edits must not require irrelevant mathematics.
+Observe them with unknown intent until classified, and allow a short evolution
+with an accurate scope and unresolved items where appropriate.
+
+UX-07 Project switching, review, result inspection and remediation must support
+keyboard operation, visible focus, accessible labels and readable layouts.
+Disconnected or cached views must visibly differ from live authoritative data.
+
+Acceptance: In a formative study, at least four of five new participants should
+complete the guided example without maintainer assistance within ten minutes
+after installation. Time includes reading and review. Participants must also
+correctly distinguish a model result from implementation verification. This is
+a proposed usability target, not evidence of current performance or a general
+population claim. Report failures and repeat the study after material changes.
+
+5. REVIEWED KNOWLEDGE DISCOVERY
+
+DISC-01 Extend Work with agent into a bounded discovery workflow. The user
+selects a feature or paths. Before any tool mutation, the client must verify
+that the connected engine's project/worktree identity matches that selection.
+A mismatched connection must not read further project data or write records;
+show how to reconnect to the correct project. Never mutate another project
+merely because its MCP tools are available.
+
+DISC-02 Agents may propose entities, assumptions, laws, transformations,
+objectives, decisions, reusable definitions and bindings. Proposals must include
+scope, observed source references, exact inspected revisions/hashes, origin,
+limitations and unresolved questions. Do not infer human intent from code alone.
+
+DISC-03 Separate observed implementation behavior, proposed intended behavior
+and confirmed requirements. For example, observing days >= 7 does not establish
+that a discount is intended to begin at seven days.
+
+DISC-04 The review interface must support accept, edit, reject and defer.
+Persisted proposals must remain proposed and unverified until the relevant
+review/check occurs. Review acceptance confirms adoption within scope; it does
+not authenticate every claim made by an agent or establish correctness.
+
+DISC-05 Revalidate source hashes and expected record revisions at acceptance.
+If inspected inputs changed, require refresh or explicit reconciliation.
+Search existing project/library records before creating duplicate knowledge.
+Missing definitions and uncertain bindings must remain visible.
+
+DISC-06 Keep formalize honest: without an interpretation adapter it captures a
+proposed problem and missing information. Any agent-assisted interpretation
+must expose its proposed inputs, outputs, assumptions and acceptance criteria.
+It must not claim deterministic natural-language-to-proof translation.
+
+Acceptance: Discover a small pricing feature, review one candidate and reject
+another. Confirm that rejected candidates cannot become adopted laws, stale
+proposals cannot silently overwrite current work, and project identity mismatch
+blocks mutations. Verify a complete manual path without an external agent.
+
+6. AGENT CONTEXT AND TASK PROTOCOL
+
+CTX-01 Improve compact context with deterministic lexical retrieval and bounded
+graph expansion. Relevant results must identify assumptions, adoption and
+effective evidence status, bindings, important decision rationale, unresolved
+items and active evolutions. Each compact omission must have an exact reference
+and a documented full-record retrieval path.
+
+CTX-02 Honor supported scope/include filters and return the applied scope.
+Unsupported filters must produce a clear response rather than be ignored.
+Return project identity, source/index generation, DNA hash, truncation and the
+token estimate method. Never silently omit mandatory constraints when over
+budget. Mark overflow as requiring more context before a compliance claim.
+
+CTX-03 Agents follow the existing protocol: retrieve context, formalize a
+meaningful change, begin evolution, inspect impact, edit ordinary source,
+propose matching records, record rationale, verify and finalize accurately.
+Generate reusable instruction/configuration previews without silently editing
+global settings or unrelated user instructions.
+
+CTX-04 If an agent skips the protocol, the watcher may detect source changes
+but must not invent their author, intention or verification. Show reconciliation
+pending. If CLT is unavailable, preserve source work and follow project policy.
+
+Acceptance: Retrieve a pricing task with a relevant assumption and decision.
+Show their details or explicit exact-record pointers within budget. Exercise
+overflow, stale input, unavailable engine and mismatched-project scenarios.
+Test at least one actual supported installed agent, not only a mock executor.
+
+7. CONNECT MODEL CHECKS TO IMPLEMENTATION EVIDENCE
+
+VER-01 Keep supported model/evaluation profiles unchanged until new adapters
+have declared semantics and tests. Add implementation testing through a separate
+explicit adapter contract; do not reinterpret the current model profile as a
+general shell runner.
+
+VER-02 A test adapter must specify trusted executable/argument arrays, working
+directory, permitted environment, timeout, output/resource limits and execution
+scope. Repository content cannot authorize its own execution. Use the existing
+host permission model and reviewed project trust configuration. Do not accept
+arbitrary command strings through YAML or MCP verification inputs.
+
+VER-03 Real test evidence must record the command/profile identity, exit status,
+captured artifacts, exact source and model inputs, environment/backend versions,
+time and replay instructions. Timeout, missing runner and failed launch must
+not become passing evidence. Preserve historical artifacts within retention
+and privacy policy; expose when replay dependencies are unavailable.
+
+VER-04 Support scoped comparison of model outputs and implementation outputs
+for declared inputs. Passing examples establish agreement on those examples,
+not universal source equivalence. An implementation mismatch is distinct from
+a counterexample to the mathematical property.
+
+VER-05 Generate candidate boundary cases from supported constraints, but review
+their expected values against an independently stated requirement. Tests copied
+from an incorrect implementation are insufficient validation of that requirement.
+
+VER-06 Required failing, stale or missing evidence must block approved completion
+for its configured scope. Archival closure may preserve unresolved work under
+explicit policy, but must not display it as verified or approved. Keep workflow
+state separate from evidence and implementation conformance.
+
+Acceptance: With a reviewed strictly-more-than-seven-days requirement, prove
+the supported model bounds and test implementation values at days 7 and 8.
+Change only source from > 7 to >= 7. CLT must first mark prior source-bound
+evidence stale. After rerunning the declared comparison test, it must report
+the day-7 mismatch. A stale warning alone does not count as detecting the bug.
+If the model is changed to match the bug, tests against the independent reviewed
+requirement must still reveal the discrepancy. Preserve all earlier evidence.
+
+8. HUMAN APPROVAL AND GOVERNANCE
+
+GOV-01 Implement the human approval adapter needed for enforced-law changes.
+Separate proposal, review, approval and application. Approval must bind to the
+project/worktree, evolution, exact before/after hashes, evidence reviewed and
+unresolved items. Define expiry, cancellation and replay protection.
+
+GOV-02 Agent-declared names and ordinary agent API credentials cannot create
+human approval. Use a documented host-mediated authentication mechanism and
+explicit human action. Document whether it establishes local OS account
+possession or another identity; do not overstate its assurance. Store secrets
+outside canonical YAML and expose only safe audit references.
+
+GOV-03 Recheck the approved candidate immediately before applying it. Changed
+inputs require renewed review. Missing adapters continue to block protected
+mutations. The UI must explain the blocker and available next action.
+
+Acceptance: A real human can review and apply an enforced-law change. An agent,
+a stale approval, an approval for another project and a replayed approval cannot
+authorize it. Audit records preserve actual identity assurance and exact scope.
+
+9. STORAGE RECOVERY AND CONCURRENT WORK
+
+REL-01 Retain revision/hash checks, immutable finalized history, content-addressed
+artifacts and recoverable multi-file writes. Extend failure injection across
+transaction boundaries. Recovery must preserve conflicting human edits and
+report corruption rather than replace it with invented valid content.
+
+REL-02 Test branch switches, merges, rebases, dirty working trees, conflicting
+canonical YAML, renames and deletions. Associate observed source and knowledge
+with the correct project/worktree/generation. Pause uncertain mutations during
+reconciliation. Do not reuse evidence from another branch without checking pins.
+
+REL-03 Exercise simultaneous agents, manual YAML edits and ordinary source edits.
+Conflicts must return actionable information and leave both recoverable versions.
+Different worktrees must not share mutable sessions, locks or derived state.
+
+REL-04 Detect watcher overflow and missed events. Mark the snapshot incomplete,
+rescan deterministically and publish a new generation. Deduplicate replayed
+events and expose retention gaps that require resynchronization.
+
+REL-05 Incremental indexing must produce the same semantic results as a full
+rebuild on the accepted corpus. Preserve last-good analysis separately from
+syntax errors and unsupported files. Do not claim dynamic dependency coverage.
+
+REL-06 Provide documented backup and restore including canonical records,
+required artifacts and durable journal. Verify checksums and compatibility in
+an isolated restore before replacing live state. Restoring CLT metadata is
+distinct from restoring source. Neither action may silently reset user code.
+
+Acceptance: A repeatable failure/concurrency matrix demonstrates preservation
+of canonical data, immutable history and uncommitted source. After recovery,
+index rebuild agrees with authoritative records and no stale result appears
+current. Existing tests must continue to pass alongside the new checks.
+
+10. INSTALLATION UPGRADES AND HOST ACCEPTANCE
+
+SHIP-01 Produce a reproducible macOS Apple Silicon release candidate with
+bundled runtime, solver and required notices. Verify signing and notarization
+for the distributed artifact and test launch on a clean supported machine.
+Installed core workflows must not require a development package manager.
+
+SHIP-02 Implement reviewed schema/data upgrades with compatibility checks,
+backups, migration preview and recovery instructions. Never rewrite immutable
+historical bytes to match a new schema. Older clients must reject unsupported
+versions clearly. Application downgrade must not imply safe data downgrade.
+
+SHIP-03 Exercise native folder selection, narrow layouts, accessibility, engine
+start/reuse/stop, reconnect, uninstall and upgrade. Uninstall must preserve user
+project knowledge unless separately requested. Verify external configuration
+apply/undo against changed files without overwriting intervening user edits.
+
+SHIP-04 Maintain an explicit host matrix for actual tested app/OS/client versions.
+Test Codex, Claude and Cursor separately before claiming each is supported.
+For VS Code, test installation, multi-root selection, source reveal, workspace
+trust, engine reuse and deactivation. Unsupported hosts must fail clearly.
+
+SHIP-05 Add CI for schemas, type checking, applicable tests, builds, packaging
+and targeted recovery/security checks. Use disposable homes/projects. Native
+manual acceptance remains required where automation does not establish behavior.
+
+SHIP-06 Publish a release checklist and known issues. Blocking data-loss,
+cross-project mutation, privilege-bypass or fabricated-evidence defects prevent
+release. Other deferrals require explicit scope and documented rationale.
+
+Acceptance: Complete a clean installation and an upgrade from a supported prior
+release. Open an existing project, use an actual supported agent, run a check,
+restart, restore a disposable backup and remove the app without losing project
+records. Attach actual evidence to every claimed supported host.
+
+11. PERFORMANCE AND LOCAL OBSERVABILITY
+
+PERF-01 Benchmark small, medium and large fixtures, initially approximately
+1,000 and 10,000 included text files for supported analysis. State hardware,
+file sizes/languages, cold/warm caches, versions and exact fixture hashes.
+
+PERF-02 Measure startup/full scan, incremental update, context retrieval, memory,
+event delivery and UI responsiveness. Include solver startup/runtime separately.
+Record operation counts and p50/p95 with sample sizes. Do not imply scalability
+beyond the current file/size budgets; explain how users narrow scan scope.
+
+PERF-03 Before performance work, establish the baseline and publish numeric
+release budgets for that hardware and corpus. Freeze budgets before evaluating
+changes. Budget adjustments require an explanation and retained old results.
+Optimization is accepted only if canonical correctness and recovery still pass.
+
+PERF-04 Provide a local diagnostic export with redaction and user preview.
+Collect study metrics only with participant consent. No external telemetry by
+default. Show incomplete scans and resource limits in actionable language.
+
+Acceptance: Publish a reproducible baseline and candidate comparison with all
+budgets and results, including regressions. A larger project that exceeds a
+budget must remain cancellable and must not appear fully analyzed.
+
+12. REUSABLE KNOWLEDGE AND RESEARCH USE
+
+KNW-01 Keep generic mathematical definitions in versioned knowledge packages,
+with explicit assumptions, applicability, license and provenance. Keep project
+policies, private details and implementation bindings in project scope.
+
+KNW-02 Reusing a definition must not reuse its applicability judgment blindly.
+Review units, domains, boundary conventions and assumptions for each project.
+Upgrades require impact preview and rechecking; local overrides remain explicit.
+
+KNW-03 Provide a small scientific calculation example with units, assumptions,
+versioned inputs and a reproducible result. External empirical evidence must be
+identified as such. Where no import/replay adapter exists, label the reference
+unvalidated and report unsupported. Never relabel a physical model as proven
+reality. Simulation and optimization retain explicit unsupported outcomes.
+
+Acceptance: Reuse the interval definition in rental and hypothetical hospital
+scheduling with separate applicability reviews. Show that the theorem does not
+establish atomic booking. Reproduce the scientific example and identify what
+was evaluated, assumed and not experimentally validated.
+
+13. DEMONSTRATED IMPACT AND EVALUATION DESIGN
+
+IMPACT-01 Complete a reproducible pricing case using the workflow in section 7.
+Include a correct change, the intentional boundary regression, its detection,
+repair, history, cost and limitations. Label injected defects as injected.
+A scripted demonstration establishes capability, not a productivity advantage.
+
+IMPACT-02 Compare three conditions where feasible:
+  A. The coding agent with normal source access, tests and Git.
+  B. The same agent with documented retrieval/formal-method tools available
+     independently of CLT.
+  C. The same agent with integrated CLT.
+
+All conditions receive the same requirements and independent correctness oracle.
+Record differences in available knowledge and tools. If condition B cannot be
+run, disclose its absence and limit conclusions to the conditions actually run.
+
+IMPACT-03 Predefine tasks, success criteria, budgets, exclusions and analysis.
+Use matched starting snapshots and the same model/settings/hardware where
+possible. Reset state between independent runs, counterbalance order and report
+model/service changes. Include failures, abandoned runs and missing measurements.
+
+IMPACT-04 Include boundary fixes, refactoring, assumption changes, knowledge
+reuse and cosmetic edits that should not require formalization. Use at least
+two repositories; include one representative project beyond bundled examples
+with permission. Maintain independent held-out checks and review the oracle.
+
+IMPACT-05 Record correctness and regressions, true/false alerts, missed seeded
+defects, completion time, human review time, setup/formalization/maintenance
+effort, solver and indexing cost, tool calls and available token/cost metrics.
+Missing token data must remain missing, never zero. Separate cold-start costs
+from repeated-use costs. A stale warning is not automatically a caught defect.
+
+IMPACT-06 Start with a formative usability study and a pilot of at least six
+task types with three independent runs per tested condition. This pilot is a
+feasibility check, not a statistically powered general claim. Use observed
+variance to design a larger study if warranted. Publish raw redacted results,
+per-task distributions, sample sizes, uncertainty and reproducibility limits.
+
+IMPACT-07 Evaluate understanding as well as speed: can participants identify a
+rule, its assumptions, why it changed and what its evidence establishes? Blind
+correctness review to the condition where practical. Report recruitment bias.
+
+IMPACT-08 Claims must match results. Reduced token usage with worse correctness
+or higher total cost is not sufficient success. Report null and negative results.
+Efficiency, scientific novelty and universal mathematical foundations remain
+research hypotheses until separately established.
+
+Acceptance: Publish a reproducible case and comparative pilot report. Completion
+means the evaluation was conducted and honestly reported, including an outcome
+showing no benefit. A positive public impact claim requires its own supporting
+results and stated scope; the specification does not predetermine that result.
+
+14. MILESTONES AND DEPENDENCIES
+
+M0 Compatibility and baseline
+Map this specification to current code and existing gates. Record implemented,
+partial, missing and unsupported behavior. Preserve passing baselines and define
+necessary protocol/schema changes. Do not rebuild already working components.
+
+M1 One useful reviewed workflow
+Deliver sections 4 to 6 and the scoped testing adapter needed by section 7.
+Complete guided pricing discovery, review, agent context, real checks and clear
+status explanations. Retain a manual offline path. Run the usability study.
+
+M2 Dependable core and governance
+Complete sections 8 and 9, relevant security tests, migration design and the
+performance baseline. Exercise failure and branch/worktree scenarios. Resolve
+blocking defects before broadening distribution.
+
+M3 Supported release candidate
+Complete sections 10 and 11 for the declared platform/host scope. Validate
+installation and upgrade on a clean machine. Update release documentation and
+all capability claims. Do not claim unsupported clients or platforms.
+
+M4 Reuse and measured impact
+Complete section 12 and the comparative pilot in section 13 using pinned builds.
+The reference case may begin during M1; comparative claims require a sufficiently
+stable candidate. Feed observed friction and negative findings into subsequent
+work. Do not add advanced backends solely to improve presentation of results.
+
+For each milestone, the implementation tracker must list requirement IDs, owner,
+dependencies, current state, acceptance evidence and unresolved items. Planning
+is not implementation, and a passing unit test is not native host acceptance.
+
+15. IMPLEMENTATION AND COMPATIBILITY RULES
+
+Use the current TypeScript/pnpm architecture and typed engine boundaries.
+Introduce only the storage/protocol changes necessary for reviewed proposals,
+scoped test evidence, approval and recovery. Define contracts and threat model
+before exposing new execution or authentication paths.
+
+Version breaking contracts, generate/validate schemas and provide migrations.
+New optional metadata may use supported extension mechanisms where appropriate;
+do not hide required semantic changes in unvalidated extension blobs. Existing
+canonical IDs, revision pins and historical artifacts must remain inspectable.
+
+Run relevant tests and builds after behavior changes. Add tests for actual new
+behavior and failure modes. Native/browser changes require appropriate visual
+and interaction inspection. Record exact commands, environment and results;
+never copy old acceptance counts as evidence for a new build.
+
+Keep source edits, external configuration, publication and deployment within
+the user's authorization and host permissions. This document authorizes no
+automatic source reset, upload, commit, release or production action.
+
+16. COMPLETION CRITERIA
+
+The improvement program is complete for its declared release scope when:
+  1. All seven original pillars remain available and semantically connected.
+  2. A new user can capture and check one real rule through a guided workflow.
+  3. Agents retrieve meaningful context and preserve reviewed knowledge with
+     accurate origin, source bindings and unresolved questions.
+  4. A source regression makes relevant evidence stale, and an actual scoped
+     implementation check detects the independently specified boundary defect.
+  5. Protected law changes require genuine scoped human approval.
+  6. Recovery, concurrency, worktree isolation, installation and upgrade gates
+     pass for the explicitly supported environment.
+  7. Published performance measurements meet the predefined release budgets,
+     or the release scope is narrowed and limitations are documented.
+  8. Reuse and comparative evaluation artifacts are reproducible and include
+     negative findings, costs and limits.
+  9. README, guide, specifications, implementation tracker and validation report
+     agree with what the released software actually does.
+
+No numerical rating, feature count or favorable demonstration substitutes for
+these acceptance criteria. Preserve the original concept by making structured
+knowledge more usable, dependable and accountable to evidence.
+
+END OF SPECIFICATION

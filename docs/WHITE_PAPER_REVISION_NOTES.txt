@@ -1,0 +1,75 @@
+CLT WHITE PAPER REVISION 0.3
+2 December 2026
+
+Purpose
+Strengthen CLT_White_Paper.docx in response to the supplied technical audit,
+while preserving the original seven-pillar architecture and research ambition.
+This revision changes the paper, not the application's behavior.
+
+Substantive revisions
+1. Position CLT as a research framework and local-first integration, with
+   mathematical novelty and economic benefits remaining open questions.
+2. Retain all seven pillars and all 24 main sections. Separate the current
+   software reference implementation from industrial and urban scenarios.
+3. Give System DNA an explicit eight-component tuple including identity;
+   declare objectives, mandatory state invariants and transition obligations.
+4. State the types, units, interfaces and interference/progress obligations
+   needed for composition. A finite vocabulary does not guarantee safety.
+5. Define interval endpoints and positive-duration preconditions, reject empty
+   or reversed allocations and separate interval logic from atomic booking.
+6. Specify a single-period exclusive machine-assignment problem, adding the
+   machine capacity constraint and explicitly describing infeasible cases.
+7. Express authorization restriction as ordinary conjunction elimination.
+   Separate it from ledger conservation, atomicity, availability and fairness.
+8. Define cost over a common horizon, including setup, review, failed work,
+   verification, maintenance and operations. Explain amortization and baselines.
+9. Preserve the factory arithmetic, add units and break-even interpretation,
+   and expose the assumptions missing from an investment or simulation claim.
+10. Show baseline, disrupted and additional-capacity city scenarios separately.
+    Disclose the initial capacity shortfall and incremental disruption effect.
+    Define closure/weather/rail-loss parameters and shared-road limitations.
+11. Start urban decision-making with multiple outcomes and distributional
+    review; make any normalized weighted score an explicit policy choice.
+12. Make local empirical calibration and applicability review prerequisites
+    for transferring operational models between cities or industries.
+13. Explain semantic translation errors, model-to-code drift, knowledge
+    maintenance, bounded execution and authenticated human review.
+14. Expand prior art to SysML/KerML, Isabelle/AFP, OMDoc/MMT, Event-B/Rodin,
+    Modelica/FMI and composition research. Correct the ISO part-6 reference
+    and cite Software Foundations with its volume, authors and primary site.
+15. Cite verified versions of PutnamBench, AutoformBench and ReForm without
+    importing unverified benchmark numbers or treating mathematics results
+    as direct estimates of CLT engineering costs.
+16. Tighten comparative evaluation: matched baselines, independent oracles,
+    setup/maintenance costs, failed runs, uncertainty and honest null findings.
+17. Replace several repetitive diagrams/slogans with concise relationships;
+    provide linked contents for every main heading and subsection and editable
+    Word display equations with explicit indices and limits.
+
+Audit qualifications retained in the revision
+- A theorem may legitimately have positive-duration preconditions; the repair
+  makes them explicit rather than asserting that a conditional theorem is false.
+- Machine capacity depends on the intended problem. The revised example now
+  expressly models exclusive assignment in a single planning period.
+- A total-cost sum can be valid. The revision defines the common horizon and
+  aggregation basis rather than calling every additive cost model invalid.
+- Multiplicative deterministic loss factors do not imply statistical
+  independence. Their meaning and stochastic limitations are now explicit.
+- An initially undersupplied corridor is a valid scenario if disclosed.
+- Scoped notation reuse is permissible; explicit names and mappings improve
+  clarity without claiming that every reused letter is a mathematical error.
+- Existing systems and difficult mathematics benchmarks motivate comparison;
+  they do not alone prove that CLT has no useful integration contribution.
+
+Validation scope
+Public source descriptions and bibliographic metadata were checked for the
+material added to the bibliography. ISO catalog descriptions were checked;
+no full-text conformance review of paywalled standards is claimed. Factory and
+city arithmetic, valid-interval boundary examples and the Boolean implication
+were independently checked. The Word document was rendered for visual review;
+layout checks and document arithmetic do not validate the research hypotheses.
+
+Original version 0.2 SHA-256
+90b2dc831e8da7ae681484eff150afdb0866bf05f31c25da13c51e37e0d615f5
+
+The original tracked document remains recoverable through repository history.

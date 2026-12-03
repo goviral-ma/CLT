@@ -23,6 +23,7 @@ const schemas = {
   clt_begin_evolution: z.object({ intent: z.string().min(1).max(10000), problem_ref: ref.optional(), expected_dna_hash: z.string(), scope: z.array(z.string()).optional() }).strict(),
   clt_update_law: z.object({ evolution_id: id, operation: z.enum(['add', 'modify', 'remove']), object: objectInput, expected_revision: nonnegative.optional(), expected_hash: z.string().optional() }).strict(),
   clt_record_decision: z.object({ evolution_id: id, decision: objectInput, expected_revision: nonnegative.optional(), expected_hash: z.string().optional() }).strict(),
+  clt_implementation_check: z.object({ project: z.object({ id, root: z.string().min(1), worktree_id: id }).strict(), profile_id: id, expected_profile_hash: z.string().regex(/^sha256:[a-f0-9]{64}$/), evolution_id: id.optional() }).strict(),
   clt_verify: z.object({ evolution_id: id.optional(), subject_refs: refs.optional(), profile: z.enum(['model', 'evaluate']).optional(), inputs: inputs.optional(), budget: z.number().positive().optional() }).strict(),
   clt_finalize_evolution: z.object({ evolution_id: id, expected_revision: nonnegative, expected_base: z.string().optional(), evidence_refs: z.array(ref).optional(), approval_ref: ref.optional(), unresolved: z.array(z.string()).optional() }).strict(),
   clt_get_object: z.object({ id, revision: z.number().int().positive().optional() }).strict(),
@@ -40,6 +41,7 @@ const descriptions: Record<ToolName, string> = {
   clt_begin_evolution: 'Begin an intention-linked semantic evolution against an expected DNA hash.',
   clt_update_law: 'Add or modify a validated law within an active evolution using optimistic revisions.',
   clt_record_decision: 'Record explicit rationale, actual evidence and uncertainty, never private model thoughts.',
+  clt_implementation_check: 'Run a separately host-authorized implementation test profile by ID and hash. No commands may be supplied; project/worktree must match.',
   clt_verify: 'Run supported model/evaluation checks only. No arbitrary command execution.',
   clt_finalize_evolution: 'Finalize immutable semantic history only after current validation and required checks.',
   clt_get_object: 'Read a canonical object or an immutable recorded revision.',
@@ -57,8 +59,10 @@ export async function callCltTool(connection: EngineConnection, name: string, ar
   const data = schemas[name as ToolName].parse(args ?? {}) as Record<string, any>;
   switch (name as ToolName) {
     case 'clt_context': {
-      const result = await connection.request<Record<string, unknown>>('GET', `/v1/context?q=${encoded(data.task)}&max_tokens=${data.max_tokens ?? 3000}`);
-      return { ...result, ...(data.scope || data.include ? { request_limitations: ['Scope/include filters are not implemented; the returned packet reports its actual selected records.'] } : {}) };
+      const filters = new URLSearchParams({ q: data.task, max_tokens: String(data.max_tokens ?? 3000) });
+      if (data.scope) filters.set('scope', JSON.stringify(data.scope));
+      if (data.include) filters.set('include', JSON.stringify(data.include));
+      return connection.request('GET', '/v1/context?' + filters);
     }
     case 'clt_search': {
       if (data.cursor) throw new Error('UNSUPPORTED_CURSOR: indexed search currently supports a bounded first page');
@@ -97,6 +101,7 @@ export async function callCltTool(connection: EngineConnection, name: string, ar
       if (object.kind !== 'decision') throw new Error('INVALID_KIND: expected decision');
       return connection.request('POST', '/v1/objects/propose', { object, expected_revision: data.expected_revision ?? object.revision - 1, evolution_id: data.evolution_id, ...(data.expected_hash ? { expected_hash: data.expected_hash } : {}) });
     }
+    case 'clt_implementation_check': return connection.request('POST', '/v1/implementation-check', data);
     case 'clt_verify': {
       const result = await connection.request('POST', '/v1/verify', { evolution_id: data.evolution_id, subject_refs: data.subject_refs, profile: data.profile, inputs: data.inputs });
       return { results: result, ...(data.budget ? { budget_limitations: ['Per-request custom solver budgets are not supported; the engine enforces its backend timeout.'] } : {}) };

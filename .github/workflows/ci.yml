@@ -1,0 +1,45 @@
+name: Validate CLT
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.29.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.21.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate generated schemas
+        run: |
+          pnpm schemas:generate
+          git diff --exit-code -- specifications/schemas
+      - name: Test using a disposable home
+        env:
+          HOME: ${{ runner.temp }}/clt-test-home
+          XDG_CONFIG_HOME: ${{ runner.temp }}/clt-test-home/config
+        run: |
+          mkdir -p "$HOME" "$XDG_CONFIG_HOME"
+          pnpm test
+      - run: pnpm build
+      - run: pnpm extension:build
+      - name: Check desktop entrypoint bundles
+        run: node apps/desktop/scripts/build.mjs
+
+# Native signing/notarization, installers, clean-machine launch, accessibility,
+# and installed agent/IDE behavior remain explicit manual release gates.

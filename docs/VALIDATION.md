@@ -74,3 +74,110 @@ The connection screen, Explorer sidebar and guide symbol were inspected in the b
 ## Unverified gates
 
 Real VS Code host installation, source reveal and lifecycle acceptance; Windows/Linux behavior; larger-project performance targets; extensive branch-switch/merge/watcher-overflow/rename acceptance; full accessibility auditing; external agent-client setup; public registry/signature workflows; authenticated human governance; advanced solver/simulation/execution adapters; and scientific/efficiency benchmarks remain unverified or unimplemented. These are tracked separately from the passing local alpha pathways.
+
+## Improvement specification delivery — 2 December 2026
+
+Environment: macOS Apple Silicon (`darwin/arm64`), Node.js **22.21.1**, pnpm
+**10.29.2**. These are development/build checks, not a clean-machine installer or
+installed-client acceptance claim. No canonical schema version was changed.
+
+The initial restricted baseline ran 127 tests: **124 passed and 3 failed** because
+loopback listeners were denied (`listen EPERM`) in CLI/MCP/WebSocket integration.
+The complete suite was then run with local listener permission. The final
+`pnpm test` passed **146 tests across 24 files** in **122.94 seconds**. No skipped
+tests or paid/external model calls were needed. Earlier intermediate failures
+were resolved before this final run; older counts elsewhere describe historical
+builds, not this build.
+
+New behavioral coverage consists of:
+
+- **8 workflow/diagnostic checks:** validated batched first-rule capture, real Z3,
+  missing interpretation/text-assumption honesty, pre-read identity blocking,
+  stale-source/duplicate rejection, adoption/rejection review guards, fresh
+  verification pins, failed-scan recovery preserving human bytes, strict API
+  inputs/idempotency, and whitelist-based diagnostic redaction.
+- **4 context/connection checks:** linked assumption and decision retrieval,
+  exact revision/hash pointers, explicit compact/full-packet budget reporting,
+  supported scope/include filtering and rejection, mandatory-law overflow,
+  MCP filter propagation, mismatched engine rejection before project-record
+  requests, and legacy identity-only fallback for graceful upgrade/stop.
+- **7 implementation-adapter checks:** actual Node test execution and real Z3
+  model bounds; injected `> 7` → `>= 7` regression makes prior evidence stale and
+  fails the independently reviewed day-7 assertion; changing the model does not
+  change the independent oracle; repair permits completion while earlier
+  evidence remains; identity/policy/request guards; timeout/output/missing
+  executable/hash failures; input changes during execution cannot pass;
+  unavailable replay policy after restart; repository-policy rejection and
+  exact independent requirement review pins. The process receives an explicit
+  environment rather than inherited test secrets.
+
+Commands completed successfully:
+
+```sh
+pnpm schemas:generate
+pnpm typecheck
+pnpm test
+pnpm build
+node apps/desktop/scripts/build.mjs
+pnpm extension:build
+git diff --check
+```
+
+Three new generated schemas describe rule capture and the strict version-1 host
+policy/receipt contracts. Existing schema files were unchanged. Existing engine,
+storage, recovery, security, pricing, official-SDK MCP, live-event, desktop bundle
+and extension tests continued to pass. CI configuration was added, but no remote
+CI run, DMG/ZIP rebuild, installer signing or notarization is claimed here.
+
+The production Explorer build was inspected in a disposable local project through
+its actual credential/cookie and live-event flow. The guided workflow selected a
+source file, captured an independently stated pricing requirement, paused/resumed
+its draft, reviewed exact inputs, saved ordinary records and evaluated days 7 and
+8 at rate 100 to exact outputs **700** and **720**. The UI explicitly stated that
+this evaluates the model and does not execute the implementation. A controlled
+edit to the disposable source changed both earlier evidence records to stale; the
+inspector retained the historical result and showed exact checked/current source
+hashes. Captured output and the redacted diagnostic preview were opened. Escape
+closed native modal panels. No browser console warnings/errors were observed.
+
+Responsive inspection covered 1280×800, 550×698 and 390×844, including light/dark
+appearance; no horizontal overflow was found. A nested modal-scrolling issue was
+corrected and checked again: the body scrolls while the modal/footer stays within
+the viewport. Temporary appearance/viewport overrides were restored. The QA tab
+and local engine were closed and their disposable project removed. These checks
+are browser evidence for shared UI, not a complete native or accessibility audit.
+
+No user project was initialized, no installed application was replaced, and no
+real agent configuration was changed by this validation. The connected CLT tool
+available at task start appeared to serve another project and was not used for
+mutations. Unrelated white-paper edits in the shared workspace were retained.
+
+Remaining release gates are explicitly mapped in [IMPROVEMENT_TRACKER.md](IMPROVEMENT_TRACKER.md)
+and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). General agent proposal review,
+authenticated human governance, backup/restore and broad branch/concurrency
+acceptance, clean installation/upgrade, installed-client acceptance, performance
+baselines, participant studies and comparative impact evaluation remain open.
+
+## Updated installable 0.1.5 — 2 December 2026
+
+Following the request for an installable, the local macOS arm64 DMG and ZIP were
+rebuilt as desktop **0.1.5** with the improvement code and current Explorer.
+`pnpm desktop:make` completed after allowing the pinned Electron packaging
+download outside the network-restricted sandbox. The bundled Node/runtime was
+prepared from its pinned archive and locked dependencies.
+
+Both prepared and packaged runtime smoke checks passed: disposable project
+initialization, engine monitoring, reviewed configuration apply/undo, actual MCP
+and Z3, exact problem pins/readiness/finalization, private dependency confinement
+and owned-engine shutdown. `pnpm desktop:check-app` passed native renderer and
+sandboxed IPC startup, with a maximum of four build-owned processes; it closed
+its isolated test instance afterward. Packaged CLI bytes match the current build,
+the bundle identifies itself as 0.1.5, and its runtime Explorer includes the new
+first-rule workflow. DMG checksums and ZIP integrity passed; updated SHA256SUMS
+accompanies the artifacts.
+
+Files: `apps/desktop/out/make/dmg/arm64/CLT.dmg` and
+`apps/desktop/out/make/zip/darwin/arm64/CLT-darwin-arm64-0.1.5.zip`.
+This is an unsigned, non-notarized local alpha installer. It was not installed
+into Applications, uploaded or published. Clean-machine upgrade/native visual
+acceptance and the open release gates remain separate.

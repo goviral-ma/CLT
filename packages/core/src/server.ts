@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { validateObject, canonicalHash } from '@clt/spec';
 import { Engine } from './engine.js';
+import { ruleCaptureSchema, projectIdentitySchema } from './rule-capture.js';
 import { shutdownKernel } from '@clt/verification';
 
 const identifier=z.string().min(1).max(200);
@@ -34,9 +35,10 @@ export async function createServer(engine:Engine,options:{token?:string;explorer
     const message=error instanceof z.ZodError?'Request validation failed':error instanceof Error?error.message:String(error);
     const suppliedCode=(error as {code?:unknown})?.code;
     const code=error instanceof z.ZodError?'INVALID_REQUEST':typeof suppliedCode==='string'?suppliedCode:message.split(':')[0]?.replaceAll(' ','_')??'INTERNAL_ERROR';
-    const status=reply.statusCode>=400?reply.statusCode:code.includes('CONFLICT')?409:code.includes('NOT_FOUND')?404:code==='INVALID_REQUEST'||code==='PATH_ESCAPE'||code.includes('REQUIRED')?400:500;
+    const status=reply.statusCode>=400?reply.statusCode:code.includes('CONFLICT')?409:code.includes('NOT_FOUND')?404:code==='PROJECT_MISMATCH'?409:code.startsWith('INVALID_')||code.startsWith('UNSUPPORTED_')||code==='PATH_ESCAPE'||code==='DUPLICATE_KNOWLEDGE'||code.includes('REQUIRED')?400:500;
     reply.code(status).send({code,message,retryable:status===409,details:error instanceof z.ZodError?{issues:error.issues}:undefined});
   });
+  const parseFilter=(value:string)=>{try{return JSON.parse(value);}catch{throw new Error('INVALID_FILTER: scope/include must be JSON arrays');}};
   const id=(req:FastifyRequest)=>identifier.parse((req.params as {id?:string}).id);
   const query=(req:FastifyRequest)=>req.query as Record<string,string|undefined>;
   const cursor=(req:FastifyRequest)=>z.coerce.number().int().min(0).default(0).parse(query(req).after);
@@ -59,21 +61,26 @@ export async function createServer(engine:Engine,options:{token?:string;explorer
     if(!req.headers.authorization||!authorized(req)){reply.code(401);throw new Error('UNAUTHORIZED');}
     reply.header('Set-Cookie',`clt_session=${token}; HttpOnly; SameSite=Strict; Path=/`);return {connected:true};
   });
-  app.get('/v1/health',async()=>({state:'ready',project_id:engine.dna.identity.project_id,pid:process.pid,last_seq:engine.journal.lastSeq,diagnostics:engine.diagnostics,capabilities:engine.capabilities()}));
+  app.get('/v1/health',async()=>({state:engine.analysisState.complete?'ready':'reconciliation_pending',project:engine.projectIdentity(),project_id:engine.dna.identity.project_id,pid:process.pid,last_seq:engine.journal.lastSeq,diagnostics:engine.diagnostics,capabilities:engine.capabilities()}));
   app.get('/v1/projects',async()=>[{id:engine.dna.identity.project_id,name:engine.dna.identity.name,root:engine.root}]);
+  app.get('/v1/diagnostics/summary',async()=>engine.diagnosticSummary());
   app.get('/v1/snapshot',async()=>engine.snapshot());
   app.get('/v1/dna',async()=>({dna:engine.dna,hash:canonicalHash(engine.dna)}));
   app.get('/v1/objects',async(req)=>({items:engine.snapshot().objects.filter(o=>!query(req).kind||o.kind===query(req).kind).slice(cursor(req),cursor(req)+limit(req)),total:engine.objects.length}));
   app.get('/v1/objects/:id',async(req,reply)=>{const record=await engine.store.getObject(id(req),query(req).revision?z.coerce.number().int().positive().parse(query(req).revision):undefined);if(!record){reply.code(404);throw new Error('NOT_FOUND');}return {...record,record_hash:canonicalHash(record),effective_status:record.kind==='proof'?engine.evidenceStatus(record):record.status};});
   app.get('/v1/search',async(req)=>({items:engine.index.search(z.string().min(1).max(1000).parse(query(req).q),limit(req))}));
-  app.get('/v1/context',async(req)=>engine.context(z.string().max(10000).parse(query(req).q),query(req).max_tokens?z.coerce.number().int().parse(query(req).max_tokens):3000));
+  app.get('/v1/context',async(req)=>{const b=z.object({q:z.string().max(10000),max_tokens:z.coerce.number().int().min(64).max(32000).default(3000),scope:z.string().optional(),include:z.string().optional()}).strict().parse(req.query);const filters=z.array(z.string().min(1).max(2000)).max(100);return engine.context(b.q,b.max_tokens,{scope:b.scope?filters.parse(parseFilter(b.scope)):undefined,include:b.include?filters.parse(parseFilter(b.include)):undefined});});
   app.get('/v1/graph',async()=>engine.graph);
   app.get('/v1/evolutions',async(req)=>({items:engine.objects.filter(o=>o.kind==='evolution').reverse().slice(cursor(req),cursor(req)+limit(req))}));
   app.get('/v1/evolutions/:id',async(req)=>{const e=engine.objects.find(o=>o.id===id(req)&&o.kind==='evolution');if(!e)throw new Error('NOT_FOUND');return e;});
   app.get('/v1/evolutions/:id/diff',async(req)=>engine.evolutionDiff(id(req)));
   app.get('/v1/evolutions/:id/readiness',async(req)=>engine.evolutionReadiness(id(req)));
+  app.get('/v1/evidence/:id/artifacts',async(req)=>{const proof=engine.objects.find(object=>object.id===id(req)&&object.kind==='proof');if(!proof)throw new Error('NOT_FOUND: evidence');const hashes=proof.artifact_hashes as string[];return {artifacts:await Promise.all(hashes.slice(0,10).map(async hash=>({hash,content:(await engine.store.readArtifact(hash)).toString('utf8')}))),truncated:hashes.length>10};});
   app.get('/v1/evidence/:id',async(req)=>{const proof=engine.objects.find(o=>o.id===id(req)&&o.kind==='proof');if(!proof)throw new Error('NOT_FOUND');return {...proof,effective_status:engine.evidenceStatus(proof),stale_reasons:engine.staleReasons(proof)};});
   app.get('/v1/activity',async(req)=>({items:engine.journal.replay(cursor(req),limit(req)),last_seq:engine.journal.lastSeq}));
+  app.get('/v1/implementation-profiles',async()=>({project:engine.projectIdentity(),profiles:engine.implementationProfiles()}));
+  app.post('/v1/implementation-check',async(req)=>write(req,()=>{const input=z.object({project:projectIdentitySchema,profile_id:identifier,expected_profile_hash:z.string().regex(/^sha256:[a-f0-9]{64}$/),evolution_id:identifier.optional()}).strict().parse(req.body);return engine.implementationCheck(input);}));
+  app.post('/v1/rules/capture',async(req)=>write(req,()=>engine.captureRule(ruleCaptureSchema.parse(req.body))));
   app.post('/v1/scan',async(req)=>write(req,()=>engine.scan()));
   app.post('/v1/shutdown',async()=>{setTimeout(()=>void close(),100);return {stopping:true};});
   app.post('/v1/rebuild-index',async(req)=>write(req,async()=>{await engine.scan();return engine.rebuildIndex();}));
@@ -81,7 +88,7 @@ export async function createServer(engine:Engine,options:{token?:string;explorer
   app.post('/v1/problems',async(req)=>write(req,()=>{const b=z.object({request:z.string().min(1).max(20000)}).strict().parse(req.body);return engine.formalize(b.request);}));
   app.post('/v1/objects/propose',async(req)=>write(req,()=>{const b=z.object({object:z.unknown(),expected_revision:revision,expected_hash:z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),evolution_id:identifier.optional()}).strict().parse(req.body);if(b.expected_revision>0&&!b.expected_hash)throw new Error('EXPECTED_HASH_REQUIRED: use record_hash from the record you reviewed');return engine.upsert(validateObject(b.object),b.expected_revision,b.evolution_id,undefined,b.expected_hash);}));
   app.post('/v1/evolutions',async(req)=>write(req,()=>{const b=z.object({intent:z.string().min(1).max(10000),expected_dna_hash:z.string(),problem_ref:z.unknown().optional()}).strict().parse(req.body);return engine.beginEvolution(b.intent,b.expected_dna_hash,undefined,b.problem_ref);}));
-  app.post('/v1/verify',async(req)=>write(req,()=>{const b=z.object({subject_refs:z.array(z.union([identifier,z.object({id:identifier}).passthrough()])).optional(),inputs:z.record(z.union([z.string(),z.number(),z.boolean()])).optional(),evolution_id:identifier.optional(),profile:z.enum(['model','evaluate']).optional()}).strict().parse(req.body);return engine.verify(b.subject_refs?.map(r=>typeof r==='string'?r:r.id)??[],b.inputs,b.evolution_id);}));
+  app.post('/v1/verify',async(req)=>write(req,()=>{const b=z.object({subject_refs:z.array(z.union([identifier,z.object({id:identifier,revision:z.number().int().positive().optional(),hash:z.string().regex(/^sha256:[a-f0-9]{64}$/).optional()}).strict()])).optional(),inputs:z.record(z.union([z.string(),z.number(),z.boolean()])).optional(),evolution_id:identifier.optional(),profile:z.enum(['model','evaluate']).optional()}).strict().parse(req.body);return engine.verify(b.subject_refs?.map(r=>typeof r==='string'?r:r.id)??[],b.inputs,b.evolution_id,b.subject_refs?.filter((ref):ref is {id:string;revision?:number;hash?:string}=>typeof ref!=='string'));}));
   app.post('/v1/evolutions/:id/verify',async(req)=>write(req,()=>{const b=z.object({subject_refs:z.array(identifier).optional(),inputs:z.record(z.union([z.string(),z.number(),z.boolean()])).optional()}).strict().parse(req.body??{});return engine.verify(b.subject_refs??[],b.inputs,id(req));}));
   app.post('/v1/evolutions/:id/finalize',async(req)=>write(req,()=>{const b=z.object({expected_revision:revision,unresolved:z.array(z.string()).optional()}).strict().parse(req.body);return engine.finalizeEvolution(id(req),b.expected_revision,b.unresolved);}));
   app.post('/v1/evolutions/:id/rollback-preview',async(req)=>engine.rollbackPreview(id(req)));

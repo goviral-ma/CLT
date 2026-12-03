@@ -20,8 +20,8 @@ export function validateBridgeRequest(value:unknown):BridgeRequest {
   if(decoded.split('/').some(segment=>segment==='.'||segment==='..')||decoded.includes('\\'))throw new Error('INVALID_ROUTE');
   const url=new URL(input.path,'http://clt.invalid');
   if(url.origin!=='http://clt.invalid'||url.pathname!==rawPath)throw new Error('INVALID_ROUTE');
-  const get=/^\/v1\/(?:health|projects|snapshot|dna|objects(?:\/[A-Za-z0-9._:%-]+)?|search|context|graph|evolutions(?:\/[A-Za-z0-9._:%-]+(?:\/(?:diff|readiness))?)?|activity|evidence\/[A-Za-z0-9._:%-]+|code\/diff)$/;
-  const post=/^\/v1\/(?:scan|rebuild-index|impact|problems|objects\/propose|evolutions|verify|evolutions\/[A-Za-z0-9._:%-]+\/(?:verify|finalize|rollback-preview))$/;
+  const get=/^\/v1\/(?:health|diagnostics\/summary|projects|implementation-profiles|snapshot|dna|objects(?:\/[A-Za-z0-9._:%-]+)?|search|context|graph|evolutions(?:\/[A-Za-z0-9._:%-]+(?:\/(?:diff|readiness))?)?|activity|evidence\/[A-Za-z0-9._:%-]+(?:\/artifacts)?|code\/diff)$/;
+  const post=/^\/v1\/(?:implementation-check|scan|rebuild-index|impact|problems|rules\/capture|objects\/propose|evolutions|verify|evolutions\/[A-Za-z0-9._:%-]+\/(?:verify|finalize|rollback-preview))$/;
   if(!(input.method==='GET'?get:post).test(url.pathname))throw new Error('ROUTE_NOT_ALLOWED');
   if(input.method==='GET'&&input.body!==undefined)throw new Error('GET_BODY_NOT_ALLOWED');
   if(input.body!==undefined&&Buffer.byteLength(JSON.stringify(input.body),'utf8')>2*1024*1024)throw new Error('MESSAGE_TOO_LARGE');

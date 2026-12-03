@@ -15,3 +15,38 @@ Events carry schema version, UUID, project/worktree IDs, monotonically increasin
 Evolution states progress through proposed, in_progress, validating, ready/review_required and finalized; alternatives are rejected, aborted or conflicted. Required failed checks block approved finalization. Finalized history pins exact inputs and source manifests. Source-only changes are observed with unknown intention until explicitly classified; Git references are recorded only when they exist. No automatic commits, resets, source rollback, publication or external action follows merely from a mathematical result.
 
 To avoid circular hashes between a finalized evolution and DNA's `current_evolution_ref`, `result_dna_hash` pins an exact normalized JSON DNA snapshot before the linkage is added. `extensions.result_dna_snapshot` points to that durable artifact and `result_dna_hash_scope` states the scope explicitly. The finalization event records the separate post-linkage DNA hash. Historical source diffs read finalized manifests rather than the latest file observation.
+
+## Compact context and implementation tests, December 2026
+
+`/v1/context` and `clt_context` apply `scope` (record IDs or relative source
+paths; trailing slash selects a directory) and `include` (canonical record kinds).
+The HTTP query encodes each filter as a JSON string array; the CLI accepts
+comma-separated `--scope` and `--include`. Unsupported filters are rejected.
+Enforced laws are considered regardless of filters. Retrieval uses deterministic
+lexical seeds and up to two declared-reference hops, bounded to 100 additional
+records. Each compact record and omission carries exact revision/hash retrieval
+instructions. Records omit fields only behind a full-record pointer.
+
+The existing `estimated_tokens` budget applies to compact records. Safety metadata,
+identity and exact pointers are accounted separately in `total_estimated_tokens`;
+`packet_over_budget` explicitly reports a full-packet overrun. The count method is
+an estimate of characters divided by four. `requires_more_context`, mandatory
+constraint overflow, validation issues and incomplete scans must be resolved
+before making a compliance claim. Context includes canonical project/worktree
+identity, index generation/fingerprint, DNA hash and registered host test profiles.
+
+New `/v1/rules/capture` validates a strict project/source/DNA-pinned request and
+saves ordinary problem/law/assumption/binding records in one recoverable batch.
+It is a bounded manual capture path, not natural-language-to-proof translation.
+Source-file selection creates an ambiguous observation binding, not an assertion
+that an implementation is verified. Names/actor declarations are not authenticated
+human approval. Rejected laws require separate reproposal before confirmation;
+confirmation of an existing law rechecks its inspected source hashes.
+
+`clt_verify` remains model/evaluation-only and rejects missing subjects or changed
+reviewed revision/hash pins. `/v1/implementation-check` and
+`clt_implementation_check` use the separate [host adapter v1](implementation-tests.md).
+No command string or executable can be provided to those requests. The canonical
+schema remains 0.1; adapter artifacts are explicitly versioned 1 and historical
+records are not rewritten. Older clients must ignore unfamiliar optional response
+metadata rather than interpreting implementation-test results as model proofs.

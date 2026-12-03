@@ -1,7 +1,7 @@
 {
   "name": "clt-desktop",
   "productName": "CLT",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Understand and evolve software with local formal knowledge.",
   "author": "CLT contributors",
   "private": true,

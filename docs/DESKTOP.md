@@ -7,7 +7,7 @@ The Electron application bundles a platform-specific Node.js runtime, CLT engine
 The validated target is macOS Apple Silicon (`darwin/arm64`). Local artifacts are:
 
 - `apps/desktop/out/make/dmg/arm64/CLT.dmg`
-- `apps/desktop/out/make/zip/darwin/arm64/CLT-darwin-arm64-0.1.4.zip`
+- `apps/desktop/out/make/zip/darwin/arm64/CLT-darwin-arm64-0.1.5.zip`
 
 Open the DMG, copy CLT into Applications, then open CLT. This local alpha is unsigned and not notarized; clean-machine installation and platform security prompts have not been validated. Signing and notarization remain release gates. Build and installer output is excluded from Git.
 
