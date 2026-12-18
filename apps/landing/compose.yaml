@@ -1,0 +1,11 @@
+name: clt-landing
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:29251:8080"

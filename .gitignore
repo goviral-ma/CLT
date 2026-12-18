@@ -22,3 +22,4 @@ apps/vscode-extension/media/explorer/
 !.env.*.example
 *.pem
 *.key
+/apps/landing/public/downloads/

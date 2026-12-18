@@ -23,6 +23,7 @@
     "desktop:runtime": "node apps/desktop/scripts/prepare-runtime.mjs",
     "desktop:dev": "pnpm desktop:build && pnpm desktop:runtime && pnpm --dir apps/desktop start",
     "desktop:package": "pnpm desktop:build && pnpm desktop:runtime && pnpm --dir apps/desktop package",
+    "desktop:pkg": "pnpm desktop:package && bash apps/desktop/scripts/pkg.sh",
     "desktop:make": "pnpm desktop:build && pnpm desktop:runtime && pnpm --dir apps/desktop make",
     "desktop:smoke": "node --import tsx scripts/smoke-desktop.ts",
     "desktop:check-app": "node apps/desktop/scripts/check-app.mjs"

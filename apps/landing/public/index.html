@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CLT — Computational Laws Theory</title>
+    <meta
+      name="description"
+      content="Keep rules, design decisions and verification evidence beside your code. Explore CLT, a local-first developer tool for engineers and AI agents."
+    />
+    <link rel="canonical" href="https://clt.osis.ma/" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a class="logo" href="#overview"><img src="mark.svg" alt="" />CLT</a>
+        <div class="links">
+          <a href="#example">How it works</a
+          ><a href="#architect">The architect</a
+          ><a href="#download">Get started</a>
+        </div>
+        <a class="github" href="https://github.com/goviral-ma/CLT"
+          ><svg
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.9 0C17.1 5 18.1 5.2 18.1 5.2c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.5.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"
+            /></svg
+          >GitHub <span>↗</span></a
+        >
+      </nav>
+    </header>
+    <main id="overview">
+      <section class="hero wrap">
+        <div class="intro">
+          <div class="eyebrow">Computational Laws Theory</div>
+          <h1>Give your code<br />a <em>memory.</em></h1>
+          <p>
+            CLT keeps the rules, decisions and evidence behind your software
+            alongside the code, so developers and AI agents know what must stay
+            true as it changes.
+          </p>
+          <div class="actions">
+            <a class="button" href="#download"
+              ><svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+              >Download CLT</a
+            >
+            <a class="button secondary" href="#example"
+              >Try examples <span>↓</span></a
+            >
+          </div>
+        </div>
+        <figure
+          aria-label="A double helix connecting rules, decisions and evidence"
+        >
+          <canvas width="1400" height="1400"></canvas>
+          <div class="tag rules">Rules</div>
+          <div class="tag decisions">Decisions</div>
+          <div class="tag evidence">Evidence</div>
+        </figure>
+      </section>
+      <section id="example" class="split wrap">
+        <div>
+          <div class="eyebrow">Scientific computing · Heat diffusion</div>
+          <h2>Energy conserved.<br />Physics broken.</h2>
+          <p>
+            An engineer doubles the time step in a heat simulation to cut the
+            number of calculations in half. The energy test still passes.
+            But the middle of an insulated rod drops below the coldest point
+            it started with.
+          </p>
+          <p>
+            We gave CLT two claims to check for <em>every</em> starting
+            temperature profile between 0 and 100 °C. Energy must stay constant,
+            and every cell must stay in that range. Only the first claim
+            survives the change.
+          </p>
+          <details>
+            <summary>Inspect the model and evidence</summary>
+            <p>
+              Three cells have equal heat capacity, with no external heat sources
+              or boundary flux. At each interface, the hotter cell cools by
+              <code>r</code> times the temperature difference and the cooler cell
+              warms by the same amount. Both transfers use the old temperatures.
+            </p>
+            <p>
+              For this explicit scheme, <code>r = α Δt / Δx²</code>.
+              The center cell’s own weight is <code>1 − 2r</code>.
+              Doubling <code>r</code> from 0.3 to 0.6 turns that weight
+              negative. Two cold neighbors can now pull a hot cell below zero.
+            </p>
+            <p>
+              CLT used Z3 to check one update with exact rational arithmetic
+              at each value of <code>r</code>. The smaller step preserves the
+              bounds, so the same argument applies again on the second step.
+              These results cover the equations only. They establish neither
+              numerical accuracy nor correctness of a particular simulator.
+            </p>
+            <a class="inline" href="heat-results.json" download>Download solver results ↓</a>
+            <a class="inline" href="https://ocw.mit.edu/courses/2-29-numerical-fluid-mechanics-spring-2015/b9ada91abb3ab7910c87f8193c6c6611_MIT2_29S15_Lecture14.pdf#page=18">MIT notes on heat diffusion ↗</a>
+          </details>
+        </div>
+        <div class="demo" id="heat">
+          <div class="file">Insulated rod · 3 cells</div>
+          <div class="body">
+            <div class="line">Initial temperature <output>t = 0</output></div>
+            <div class="rod"><b>0 °C</b><b class="hot">100 °C</b><b>0 °C</b></div>
+            <div class="line">Same elapsed time <output id="steps">1 × 2Δt</output></div>
+            <div role="status" aria-atomic="true">
+              <div class="rod" id="final"></div>
+              <strong>CLT · Model checks</strong>
+              <div class="line">Energy balance <output id="energy"></output></div>
+              <div class="line">0–100 °C bounds <output id="bounds"></output></div>
+              <p id="finding"></p>
+            </div>
+            <button class="button" id="edit">Use two smaller steps</button>
+            <small>Browser calculation with precomputed CLT results. The example uses round numbers for clarity.</small>
+          </div>
+        </div>
+      </section>
+      <section id="rental" class="split wrap">
+        <div>
+          <div class="eyebrow">Rentals · Scheduling</div>
+          <h2>Can two bookings<br />share a minute?</h2>
+          <p>
+            A rental ends at noon. The next one starts at noon. Change a single
+            <code>≤</code> to <code>&lt;</code> and a perfectly good booking
+            gets rejected.
+          </p>
+          <p>
+            In CLT, you record the rule that back-to-back rentals are allowed
+            and link it to the booking code. When that code changes, CLT flags
+            the old evidence for review.
+          </p>
+          <a
+            class="inline"
+            href="https://github.com/goviral-ma/CLT/tree/main/examples/rental"
+            >Explore the rental project ↗</a
+          >
+        </div>
+        <div class="demo">
+          <div class="file">LAW-interval-separation</div>
+          <div class="body">
+            <div class="line">Booking A <time>10:00 – 12:00</time></div>
+            <div class="track"><i></i></div>
+            <label class="line" for="start"
+              >Booking B
+              <output for="start" id="time">12:00 – 14:00</output></label
+            >
+            <div class="track"><i id="bar"></i></div>
+            <label for="start">Move the start of booking B</label>
+            <input
+              type="range"
+              min="660"
+              max="780"
+              step="15"
+              value="720"
+              id="start"
+            />
+            <div id="result" role="status">✓ Allowed · No overlap</div>
+          </div>
+        </div>
+      </section>
+      <section id="architect" class="split wrap">
+        <div>
+          <div class="eyebrow">The architect</div>
+          <h2 id="author">Abdellatif</h2>
+          <div class="role">Software Architect &amp; Creator of CLT</div>
+          <p><a class="inline" href="mailto:abdellatif.b@osis-group.com">abdellatif.b@osis-group.com</a></p>
+        </div>
+        <div>
+          <blockquote class="quote" aria-labelledby="author">
+            “AI agents can write code in seconds. I care more about
+            <em>why</em> it changed than <em>what</em> changed. The diff shows
+            me the lines of code. I want to see the rules and decisions behind them.”
+          </blockquote>
+          <p>
+            That’s why I built CLT. I designed the local engine, the way it
+            tracks evidence across revisions, and the interface that lets AI
+            coding tools consult the same rules as the people maintaining the
+            system.
+          </p>
+        </div>
+      </section>
+      <section id="download" class="split wrap">
+        <div>
+          <div class="eyebrow">Get started · Early alpha</div>
+          <h2>Run CLT locally.</h2>
+          <div id="mac" hidden>
+            <a class="button" href="downloads/CLT-macOS-arm64.pkg" download>Download for Mac (.pkg) ↓</a>
+            <p>Apple silicon · macOS 13 or later<br>
+              Open the installer to add CLT to Applications. No separate Node.js installation required.</p>
+            <p class="notice">This alpha is unsigned and hasn’t been notarized by Apple. macOS may block installation.
+              <a class="inline" href="downloads/CLT-macOS-arm64.pkg.sha256" download>SHA-256 checksum ↓</a>
+            </p>
+          </div>
+          <h3>Build from source</h3>
+          <p>
+            Download and extract the source, then run these commands inside the
+            project folder. You’ll need Node.js 22.18+ and pnpm 10.29.2.
+          </p>
+          <a
+            class="inline"
+            href="https://github.com/goviral-ma/CLT/archive/refs/heads/main.zip"
+            >Download source ZIP ↓</a
+          >
+        </div>
+        <div>
+          <div class="demo">
+            <div class="file">Terminal<button id="copy">Copy</button></div>
+            <pre id="commands">
+pnpm install --frozen-lockfile
+pnpm example
+pnpm build
+pnpm clt start examples/rental</pre>
+          </div>
+          <p>
+            In another terminal, run
+            <code>pnpm clt session-token --path examples/rental</code> and paste
+            the token into Explorer.
+          </p>
+          <a
+            class="inline"
+            href="https://github.com/goviral-ma/CLT#run-from-source"
+            >Read the setup guide ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="logo" href="#overview"><img src="mark.svg" alt="" />CLT</a
+      >Apache 2.0 · Local-first<a href="https://github.com/goviral-ma/CLT"
+        >GitHub ↗</a
+      >
+    </footer>
+  </body>
+</html>

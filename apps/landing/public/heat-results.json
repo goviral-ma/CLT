@@ -1,0 +1,111 @@
+[
+  {
+    "r": "3/10",
+    "variables": {
+      "left": {
+        "type": "Rational",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "center": {
+        "type": "Rational",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "right": {
+        "type": "Rational",
+        "minimum": 0,
+        "maximum": 100
+      }
+    },
+    "energy": {
+      "result": "proven_in_model",
+      "method": "solver_result",
+      "backend": "z3-wasm",
+      "backend_version": "4.15.4",
+      "duration_ms": 223.60016699999997,
+      "input_hash": "sha256:a883ba1c4c2331840314d5034d4a820b2c263535db12432d7315bb2b3bf91bf4",
+      "assumptions_hash": "sha256:a12ed8c1633aa8c11028af73617c65408149cd3eb158077c8ac8f76d5895df95",
+      "limitations": [
+        "Z3 solver result for the encoded model; no independently checked proof certificate.",
+        "Supported fragment: quantifier-free Boolean and linear Int/Rational arithmetic with piecewise conditionals, min/max and constant nonzero divisors.",
+        "Does not establish implementation conformance, real-world accuracy, concurrency safety or empirical validity."
+      ],
+      "assumptions_satisfiable": true,
+      "smtlib": "(declare-fun left () Real)\n(declare-fun center () Real)\n(declare-fun right () Real)\n(assert (>= left 0.0))\n(assert (<= left 100.0))\n(assert (>= center 0.0))\n(assert (<= center 100.0))\n(assert (>= right 0.0))\n(assert (<= right 100.0))\n(assert (let ((a!1 (- (+ center (* (/ 3.0 10.0) (- left center)))\n              (* (/ 3.0 10.0) (- center right)))))\n(let ((a!2 (+ (- left (* (/ 3.0 10.0) (- left center)))\n              a!1\n              right\n              (* (/ 3.0 10.0) (- center right)))))\n  (not (= (+ left center right) a!2)))))\n(model-add left () Real 0.0)\n(model-add center () Real 0.0)\n(model-add right () Real 0.0)\n"
+    },
+    "range": {
+      "result": "proven_in_model",
+      "method": "solver_result",
+      "backend": "z3-wasm",
+      "backend_version": "4.15.4",
+      "duration_ms": 23.653209000000004,
+      "input_hash": "sha256:ac6002f7406d269fc9599139c7878fdb1838a956b3b24987ac32319c8ecb4e20",
+      "assumptions_hash": "sha256:a12ed8c1633aa8c11028af73617c65408149cd3eb158077c8ac8f76d5895df95",
+      "limitations": [
+        "Z3 solver result for the encoded model; no independently checked proof certificate.",
+        "Supported fragment: quantifier-free Boolean and linear Int/Rational arithmetic with piecewise conditionals, min/max and constant nonzero divisors.",
+        "Does not establish implementation conformance, real-world accuracy, concurrency safety or empirical validity."
+      ],
+      "assumptions_satisfiable": true,
+      "smtlib": "(declare-fun left () Real)\n(declare-fun center () Real)\n(declare-fun right () Real)\n(assert (>= left 0.0))\n(assert (<= left 100.0))\n(assert (>= center 0.0))\n(assert (<= center 100.0))\n(assert (>= right 0.0))\n(assert (<= right 100.0))\n(assert (let ((a!1 (<= 0.0 (- left (* (/ 3.0 10.0) (- left center)))))\n      (a!2 (<= (- left (* (/ 3.0 10.0) (- left center))) 100.0))\n      (a!3 (- (+ center (* (/ 3.0 10.0) (- left center)))\n              (* (/ 3.0 10.0) (- center right))))\n      (a!4 (<= 0.0 (+ right (* (/ 3.0 10.0) (- center right)))))\n      (a!5 (<= (+ right (* (/ 3.0 10.0) (- center right))) 100.0)))\n  (not (and a!1 a!2 (<= 0.0 a!3) (<= a!3 100.0) a!4 a!5))))\n(model-add left () Real 0.0)\n(model-add center () Real 0.0)\n(model-add right () Real 0.0)\n"
+    }
+  },
+  {
+    "r": "3/5",
+    "variables": {
+      "left": {
+        "type": "Rational",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "center": {
+        "type": "Rational",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "right": {
+        "type": "Rational",
+        "minimum": 0,
+        "maximum": 100
+      }
+    },
+    "energy": {
+      "result": "proven_in_model",
+      "method": "solver_result",
+      "backend": "z3-wasm",
+      "backend_version": "4.15.4",
+      "duration_ms": 13.147708000000023,
+      "input_hash": "sha256:93f1303e188b229c0d201ef0fd12c5d319fb2356d5e1048d0df8f81e0d065fb9",
+      "assumptions_hash": "sha256:a12ed8c1633aa8c11028af73617c65408149cd3eb158077c8ac8f76d5895df95",
+      "limitations": [
+        "Z3 solver result for the encoded model; no independently checked proof certificate.",
+        "Supported fragment: quantifier-free Boolean and linear Int/Rational arithmetic with piecewise conditionals, min/max and constant nonzero divisors.",
+        "Does not establish implementation conformance, real-world accuracy, concurrency safety or empirical validity."
+      ],
+      "assumptions_satisfiable": true,
+      "smtlib": "(declare-fun left () Real)\n(declare-fun center () Real)\n(declare-fun right () Real)\n(assert (>= left 0.0))\n(assert (<= left 100.0))\n(assert (>= center 0.0))\n(assert (<= center 100.0))\n(assert (>= right 0.0))\n(assert (<= right 100.0))\n(assert (let ((a!1 (- (+ center (* (/ 3.0 5.0) (- left center)))\n              (* (/ 3.0 5.0) (- center right)))))\n(let ((a!2 (+ (- left (* (/ 3.0 5.0) (- left center)))\n              a!1\n              right\n              (* (/ 3.0 5.0) (- center right)))))\n  (not (= (+ left center right) a!2)))))\n(model-add left () Real 0.0)\n(model-add center () Real 0.0)\n(model-add right () Real 0.0)\n"
+    },
+    "range": {
+      "result": "counterexample",
+      "method": "solver_result",
+      "backend": "z3-wasm",
+      "backend_version": "4.15.4",
+      "duration_ms": 20.33533300000005,
+      "input_hash": "sha256:add78b99a891669b6adbab802d2fd1cf8989a39c5b45ad3b8e87859619bab0aa",
+      "assumptions_hash": "sha256:a12ed8c1633aa8c11028af73617c65408149cd3eb158077c8ac8f76d5895df95",
+      "limitations": [
+        "Z3 solver result for the encoded model; no independently checked proof certificate.",
+        "Supported fragment: quantifier-free Boolean and linear Int/Rational arithmetic with piecewise conditionals, min/max and constant nonzero divisors.",
+        "Does not establish implementation conformance, real-world accuracy, concurrency safety or empirical validity."
+      ],
+      "assumptions_satisfiable": true,
+      "counterexample": {
+        "left": "100.0",
+        "center": "0.0",
+        "right": "(/ 205.0 3.0)"
+      },
+      "smtlib": "(declare-fun left () Real)\n(declare-fun center () Real)\n(declare-fun right () Real)\n(assert (>= left 0.0))\n(assert (<= left 100.0))\n(assert (>= center 0.0))\n(assert (<= center 100.0))\n(assert (>= right 0.0))\n(assert (<= right 100.0))\n(assert (let ((a!1 (<= 0.0 (- left (* (/ 3.0 5.0) (- left center)))))\n      (a!2 (<= (- left (* (/ 3.0 5.0) (- left center))) 100.0))\n      (a!3 (- (+ center (* (/ 3.0 5.0) (- left center)))\n              (* (/ 3.0 5.0) (- center right))))\n      (a!4 (<= 0.0 (+ right (* (/ 3.0 5.0) (- center right)))))\n      (a!5 (<= (+ right (* (/ 3.0 5.0) (- center right))) 100.0)))\n  (not (and a!1 a!2 (<= 0.0 a!3) (<= a!3 100.0) a!4 a!5))))\n(model-add left () Real 0.0)\n(model-add center () Real 0.0)\n(model-add right () Real 0.0)\n"
+    }
+  }
+]
