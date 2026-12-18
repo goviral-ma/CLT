@@ -6,7 +6,7 @@ dest=apps/landing/public/downloads
 name=CLT-macOS-arm64.pkg
 version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
 test "$version" = "$(node -p 'require("./apps/desktop/package.json").version')"
-lipo -verify_arch arm64 "$app/Contents/MacOS/CLT"
+lipo "$app/Contents/MacOS/CLT" -verify_arch arm64
 minimum=$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
