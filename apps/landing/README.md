@@ -64,7 +64,8 @@ existing matching Forge app, use `bash apps/desktop/scripts/pkg.sh` instead. Bot
 `apps/landing/public/downloads/CLT-macOS-arm64.pkg` and its SHA-256 file. These are
 ignored by Git. The download button stays hidden when the package is absent.
 
-The landing workflow builds the installer on macOS and transfers it to the Linux
-check and deployment jobs. Run the workflow manually on main to refresh the
+The site is tested and deployed independently of the macOS build. The installer
+job publishes only the downloads directory after both builds succeed. A site-only
+deployment retains the previous installer on the VPS. Run the workflow manually on main to refresh the
 installer after desktop-only changes. This alpha installer is unsigned and
 unnotarized. Installation on a clean Mac remains a manual test.

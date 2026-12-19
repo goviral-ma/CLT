@@ -1,0 +1,66 @@
+name: Publish CLT site files
+on:
+  workflow_call:
+    inputs:
+      installer:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: clt-landing-production
+    environment: production
+    steps:
+      - name: Check deployment setting
+        id: gate
+        env:
+          ENABLED: ${{ vars.CLT_DEPLOY || secrets.CLT_DEPLOY }}
+        run: |
+          if [[ "$ENABLED" == "true" ]]; then
+            echo "deploy=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "Deployment skipped. Set CLT_DEPLOY to true to enable it."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.deploy == 'yes'
+      - uses: actions/download-artifact@v4
+        if: inputs.installer && steps.gate.outputs.deploy == 'yes'
+        with:
+          name: mac-installer
+          path: apps/landing/public/downloads
+      - name: Deploy site via SSH
+        if: steps.gate.outputs.deploy == 'yes'
+        working-directory: apps/landing
+        env:
+          INSTALLER: ${{ inputs.installer }}
+          HOST: ${{ secrets.VPS_HOST }}
+          REMOTE_USER: ${{ secrets.VPS_USER }}
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          PORT: ${{ vars.VPS_PORT || secrets.VPS_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/deploy_key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          files=(Dockerfile compose.yaml public)
+          if [[ "$INSTALLER" == true ]]; then
+            (cd public/downloads && sha256sum -c CLT-macOS-arm64.pkg.sha256)
+            files=(public/downloads)
+          fi
+          tar czf - "${files[@]}" | ssh -i "$RUNNER_TEMP/deploy_key" \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -p "$PORT" "$REMOTE_USER@$HOST" '
+              set -eu
+              mkdir -p "$HOME/clt-landing"
+              cd "$HOME/clt-landing"
+              tar xzf -
+              docker compose up --build --wait --wait-timeout 60
+              curl -fsS http://127.0.0.1:29251/ -o /dev/null
+            '
