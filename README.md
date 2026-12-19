@@ -4,17 +4,24 @@
 
 **[Website · clt.osis.ma](https://clt.osis.ma/)** · [Quick start](#run-from-source) · [Desktop app](#desktop-application) · [Agent setup](#agent-integration) · [Contribute](#help-build-clt)
 
-CLT helps developers and AI agents keep track of the rules behind their code. Store a rule alongside its assumptions, link it to source files, and see when a code change makes earlier verification results stale.
+CLT links rules to code so developers and AI agents can check assumptions and spot stale evidence.
 
 **Early alpha** · Runs locally · No cloud account required · [Apache 2.0](LICENSE)
 
-## What does CLT check?
+## 🕹️ How much is one more day of pinball?
 
-Suppose one rental ends at 10:00 and another starts at 10:00. Do they overlap?
+You rent a pinball machine for **100.01 MAD a day**. Keep it longer than a week and the shop takes **10% off the entire bill**. On day seven, you’re one game away from beating the high score. What would an extra day cost?
 
-The [rental example](examples/rental/README.md) counts the start of a booking and excludes its end. Under that rule, **the two bookings can touch without overlapping**. CLT uses Z3 to check that two ways of expressing the rule agree for every interval allowed by the model.
+| Rental | Calculation | Exact total |
+| --- | --- | ---: |
+| 7 days | 7 × 100.01 | 700.07 MAD |
+| 8 days | 8 × 100.01 × 0.90 | 720.072 MAD |
 
-That distinction matters in a code review. The check establishes the math. You still need to test whether the booking system handles two simultaneous requests correctly.
+The extra day costs **20.002 MAD**. That last digit is a fifth of a centime. The checkout only accepts whole centimes. Should the shop round each discounted day or round the final bill?
+
+With nearest-centime rounding, those choices give **720.08 MAD** and **720.07 MAD** respectively. Both follow the same discount rule.
+
+CLT evaluates the [proposed discount](examples/rental/README.md) exactly, leaving the rounding decision visible. The [current code](examples/rental/src/pricing.ts) still charges full price.
 
 ## Run from source
 
@@ -43,16 +50,18 @@ pnpm clt session-token --path examples/rental
 
 Paste the token into Explorer's session form. Keep it private and out of URLs, screenshots and issue reports.
 
-### 3. Check the booking rule
+### 3. Try the pinball puzzle
 
-In the second terminal, list the example's rules and check the one about overlapping bookings.
+In the second terminal, run the proposed rule twice. `d` is the number of days and `r` is the daily rate in centimes.
 
 ```sh
-pnpm clt law list --path examples/rental
-pnpm clt verify LAW-interval-separation --path examples/rental
+pnpm clt verify LAW-long-rental-discount --path examples/rental --inputs '{"d":7,"r":10001}'
+pnpm clt verify LAW-long-rental-discount --path examples/rental --inputs '{"d":8,"r":10001}'
 ```
 
-Look for the verification result for `LAW-interval-separation`. When you're finished, stop the example with
+Look for `70007` and `360036/5` in the results. CLT keeps the second value as a fraction so you can see the exact amount before rounding.
+
+When you're finished, stop the example with
 
 ```sh
 pnpm clt stop --path examples/rental
