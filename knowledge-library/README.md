@@ -51,3 +51,7 @@ An existing 0.1.0 sample can be migrated explicitly with
 migration checks exact old hashes, preserves revision archives, records a durable
 receipt and refuses local overrides instead of silently replacing them. Normal
 seeding does not perform this upgrade automatically.
+
+## Cross-domain laboratory
+
+[lab-0.1.0.clt.json](lab-0.1.0.clt.json) is a separate, unreviewed package with nine candidate claims in six domains. **Two claims are deliberately false** to test counterexample detection. The default lab reads the validated package. See the [model definitions](../packages/knowledge/src/models.ts) and [replay guide](../examples/lab/README.md). The regression suite compares exported content with the definitions after accounting for sanitized export provenance. Keep earlier versions immutable when publishing revisions.

@@ -6,7 +6,7 @@
     <title>CLT — Computational Laws Theory</title>
     <meta
       name="description"
-      content="Keep rules, design decisions and verification evidence beside your code. Explore CLT, a local-first developer tool for engineers and AI agents."
+      content="Explore Computational Laws Theory through heat diffusion, shared resources and formal models. Inspect assumptions, counterexamples and evidence as systems change."
     />
     <link rel="canonical" href="https://clt.osis.ma/" />
     <link rel="icon" href="mark.svg" />
@@ -18,7 +18,8 @@
       <nav class="wrap" aria-label="Main">
         <a class="logo" href="#overview"><img src="mark.svg" alt="" />CLT</a>
         <div class="links">
-          <a href="#example">How it works</a
+          <a href="#example">Experiments</a
+          ><a href="#theory">Theory</a
           ><a href="#architect">Behind CLT</a
           ><a href="#download">Get started</a>
         </div>
@@ -41,11 +42,11 @@
       <section class="hero wrap">
         <div class="intro">
           <div class="eyebrow">Computational Laws Theory</div>
-          <h1>Give your code<br />a <em>memory.</em></h1>
+          <h1>What must<br />stay <em>true?</em></h1>
           <p>
-            CLT keeps the rules, decisions and evidence behind your software
-            alongside the code, so developers and AI agents know what must stay
-            true as it changes.
+            A simulation changes its time step. Two processes start sharing a resource.
+            CLT helps people and AI agents express the rules as mathematics,
+            test what breaks and keep the evidence with the code.
           </p>
           <div class="actions">
             <a class="button" href="#download"
@@ -78,7 +79,7 @@
       <section id="example" class="split wrap">
         <div>
           <div class="eyebrow">Scientific computing · Heat diffusion</div>
-          <h2>Energy conserved.<br />Physics broken.</h2>
+          <h2>Energy conserved.<br />Bounds broken.</h2>
           <p>
             An engineer doubles the time step in a heat simulation to cut the
             number of calculations in half. The energy test still passes.
@@ -134,47 +135,65 @@
           </div>
         </div>
       </section>
-      <section id="rental" class="split wrap">
+      <section id="composition" class="split wrap">
         <div>
-          <div class="eyebrow">Rentals · Scheduling</div>
-          <h2>Can two bookings<br />share a minute?</h2>
-          <p>
-            A rental ends at noon. The next one starts at noon. Change a single
-            <code>≤</code> to <code>&lt;</code> and a perfectly good booking
-            gets rejected.
-          </p>
-          <p>
-            In CLT, you record the rule that back-to-back rentals are allowed
-            and link it to the booking code. When that code changes, CLT flags
-            the old evidence for review.
-          </p>
-          <a
-            class="inline"
-            href="https://github.com/goviral-ma/CLT/tree/main/examples/rental"
-            >Explore the rental project ↗</a
-          >
+          <div class="eyebrow">Composition · Shared resources</div>
+          <h2>Each fits.<br />Do both fit?</h2>
+          <p>Two processes request 7 and 6 units from the same pool of 10.
+            Each sees enough. If both commit, the pool ends at −3.</p>
+          <p>Move the budget to see exactly where the rules disagree.
+            Every amber square represents a pair that separate checks would
+            admit and a joint check would reject.</p>
+          <p>The same arithmetic works for warehouse stock or a computing quota.
+            Each system still needs a way to commit both changes together.</p>
+          <a class="inline" href="https://github.com/goviral-ma/CLT/tree/main/examples/lab">Run the rule comparison ↗</a>
         </div>
         <div class="demo">
-          <div class="file">LAW-interval-separation</div>
+          <div class="file">Admission rules · A + B ≤ budget</div>
           <div class="body">
-            <div class="line">Booking A <time>10:00 – 12:00</time></div>
-            <div class="track"><i></i></div>
-            <label class="line" for="start"
-              >Booking B
-              <output for="start" id="time">12:00 – 14:00</output></label
-            >
-            <div class="track"><i id="bar"></i></div>
-            <label for="start">Move the start of booking B</label>
-            <input
-              type="range"
-              min="660"
-              max="780"
-              step="15"
-              value="720"
-              id="start"
-            />
-            <div id="result" role="status">✓ Allowed · No overlap</div>
+            <div class="line"><label for="budget">Available units</label><output for="budget" id="amount">10</output></div>
+            <input type="range" id="budget" min="0" max="20" value="10" />
+            <div class="matrix" aria-hidden="true"></div>
+            <div class="legend"><span>Both allow</span><span>Separate only</span><span>Both reject</span></div>
+            <p>Each request ranges from 0 to 10. A increases to the right, B increases upward. The outline marks (7, 6).</p>
+            <div id="result" role="status"></div>
           </div>
+        </div>
+      </section>
+      <section id="theory" class="split wrap">
+        <div>
+          <div class="eyebrow">Theory · Seven pillars</div>
+          <h2>From intent<br />to evidence.</h2>
+          <p>Computational Laws Theory asks whether mathematical knowledge can
+            survive changes in code, teams and application domains. The local
+            alpha implements parts of this research framework.</p>
+          <p>Explore how one question travels through all seven pillars. Can a
+            new rule safely replace the old one?</p>
+          <a class="inline" href="CLT_White_Paper.pdf" type="application/pdf">Read the white paper · v0.4 (PDF) ↗</a>
+        </div>
+        <div class="pillars">
+          <details open><summary>01 · System DNA</summary><p>Describe the system, state and boundaries. Stock is a nonnegative integer. Both requests see one snapshot.</p></details>
+          <details><summary>02 · Mathematical knowledge</summary><p>Reuse a balance equation. Closing stock equals opening stock minus total withdrawals. Review the units and assumptions each time.</p></details>
+          <details><summary>03 · Formalization</summary><p>Translate “never overdraw” into a precise obligation. For every admitted pair, stock − A − B must be at least zero.</p></details>
+          <details><summary>04 · Mathematical kernel</summary><p>Check the obligation with a solver. Test a concrete value with exact arithmetic. Small finite models can also be searched exhaustively.</p></details>
+          <details><summary>05 · Reasoning and decisions</summary><p>Record the counterexample and why it changes the design. A record explains a decision without establishing physical causation.</p></details>
+          <details><summary>06 · Evolution</summary><p>Compare accepted inputs across revisions. Link the rule to source code and check which evidence needs to be renewed after an edit.</p></details>
+          <details><summary>07 · Human review</summary><p>Inspect assumptions, evidence and unknowns in Explorer. A reviewer must decide whether the model describes the intended system.</p></details>
+        </div>
+      </section>
+      <section class="split wrap" id="research">
+        <div>
+          <div class="eyebrow">Research · Open questions</div>
+          <h2>How far does<br />a law travel?</h2>
+          <p>The lab also checks access rules, traffic queues and energy units.
+            It searches production plans and traces paths through networks and
+            protocols. Each result has a declared scope.</p>
+        </div>
+        <div>
+          <p>Can people recover design intent faster? Can agents catch more
+            regressions with less context? Eight hypotheses guide the research.
+            Comparative studies and independent replication remain open.</p>
+          <a class="inline" href="https://github.com/goviral-ma/CLT/blob/main/docs/RESEARCH.md">Inspect the mathematics and benchmarks ↗</a>
         </div>
       </section>
       <section id="architect" class="split wrap">
@@ -228,11 +247,11 @@
 pnpm install --frozen-lockfile
 pnpm example
 pnpm build
-pnpm clt start examples/rental</pre>
+pnpm clt start examples/lab</pre>
           </div>
           <p>
             In another terminal, run
-            <code>pnpm clt session-token --path examples/rental</code> and paste
+            <code>pnpm clt session-token --path examples/lab</code> and paste
             the token into Explorer.
           </p>
           <a

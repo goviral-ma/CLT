@@ -4,67 +4,81 @@
 
 **[Website · clt.osis.ma](https://clt.osis.ma/)** · [Quick start](#run-from-source) · [Desktop app](#desktop-application) · [Agent setup](#agent-integration) · [Contribute](#help-build-clt)
 
-CLT links rules to code so developers and AI agents can check assumptions and spot stale evidence.
+**What must stay true when a system changes?**
 
-**Early alpha** · Runs locally · No cloud account required · [Apache 2.0](LICENSE)
+Computational Laws Theory (CLT) studies how people and AI agents can express requirements as mathematical claims, reuse them across domains and track the evidence as a system evolves. The local alpha connects those claims to software. The [white paper v0.4](apps/landing/public/CLT_White_Paper.pdf) ([Word](CLT_White_Paper.docx)) extends the research questions to factories, transport networks and cities.
 
-## 🕹️ How much is one more day of pinball?
+[Explore the lab](examples/lab/README.md) · [Mathematical foundations and experiments](docs/RESEARCH.md)
 
-You rent a pinball machine for **100.01 MAD a day**. Keep it longer than a week and the shop takes **10% off the entire bill**. On day seven, you’re one game away from beating the high score. What would an extra day cost?
+## One change, two different answers
 
-| Rental | Calculation | Exact total |
-| --- | --- | ---: |
-| 7 days | 7 × 100.01 | 700.07 MAD |
-| 8 days | 8 × 100.01 × 0.90 | 720.072 MAD |
+A simulation starts with three cells at **0, 100 and 0 °C**. An engineer doubles the time step. The simulation still conserves energy. Can we accept the change?
 
-The extra day costs **20.002 MAD**. That last digit is a fifth of a centime. The checkout only accepts whole centimes. Should the shop round each discounted day or round the final bill?
+| Same elapsed time | Final temperatures in °C | Sum | Every cell within 0–100 °C? |
+| --- | --- | --- | --- |
+| Two small steps | 33, 34, 33 | 100 | Yes |
+| One large step | 60, −20, 60 | 100 | **No** |
 
-With nearest-centime rounding, those choices give **720.08 MAD** and **720.07 MAD** respectively. Both follow the same discount rule.
+For equal heat capacities and insulated ends, the sum tracks energy. The second row is a counterexample to a different requirement. The website’s solver report checks both claims over all starting profiles in [0, 100]³ for one step at each coefficient. [Try it on the website](https://clt.osis.ma/#example) or [inspect the solver report](apps/landing/public/heat-results.json).
 
-CLT evaluates the [proposed discount](examples/rental/README.md) exactly, leaving the rounding decision visible. The [current code](examples/rental/src/pricing.ts) still charges full price.
+The same question arises in software. Two processes each request less than the available quota. Can both commit? The [lab](examples/lab) compares their admission rules, finds inputs where the answer changes and checks a real TypeScript guard against its model.
+
+## Seven parts of CLT
+
+| Pillar | Question to ask |
+| --- | --- |
+| System DNA | What are the system’s state, boundaries, objectives and obligations? |
+| Mathematical knowledge | Which definitions can travel to another domain, under which assumptions? |
+| Formalization | What precise statement captures the intended behavior? |
+| Mathematical kernel | Can we evaluate it, prove it within a model or find a counterexample? |
+| Reasoning and decisions | Why was this rule chosen, and what remains uncertain? |
+| Evolution | Which guarantees survive a change? Which source links need fresh evidence? |
+| Human interaction | Can a reviewer inspect the assumptions and challenge the conclusion? |
+
+The [research audit](docs/RESEARCH.md) separates implemented mechanisms from open hypotheses. The examples include energy, independent failures, authorization, traffic flow, network paths, protocol states and production planning. The [original scheduling fixtures](examples/hospital) remain available for regression tests.
 
 ## Run from source
 
-You'll need Git, **Node.js 22.18 or later** and **pnpm 10.29.2**. Node 22 may print an experimental SQLite warning.
+Use Git, Node.js 22.18 or later and pnpm 10.29.2. Node 22 may print an experimental SQLite warning.
 
-### 1. Start the rental example
+### 1. Run the standalone experiments
 
 ```sh
 git clone https://github.com/goviral-ma/CLT.git
 cd CLT
 pnpm install --frozen-lockfile
+pnpm lab
+```
+
+Expect two deliberate counterexamples, five model proofs and two exact evaluations. The report also compares two guards, replays both heat trajectories and runs three finite searches. Use `pnpm --silent lab --json` for the machine-readable report.
+
+### 2. Explore the records
+
+```sh
 pnpm example
 pnpm build
-pnpm clt start examples/rental
+pnpm clt start examples/lab
 ```
 
-Leave this terminal running. The engine opens Explorer in your browser. If it doesn't open, use the local address printed in the terminal.
-
-### 2. Connect Explorer
-
-Open a **second terminal** in the CLT repository and run
+Leave the engine running. In another terminal, run
 
 ```sh
-pnpm clt session-token --path examples/rental
+pnpm clt session-token --path examples/lab
 ```
 
-Paste the token into Explorer's session form. Keep it private and out of URLs, screenshots and issue reports.
+Paste the token into Explorer’s session form. Keep it private. Open the composition problem and inspect its decision, proposed laws and source binding.
 
-### 3. Try the pinball puzzle
-
-In the second terminal, run the proposed rule twice. `d` is the number of days and `r` is the daily rate in centimes.
+### 3. Check the two competing claims
 
 ```sh
-pnpm clt verify LAW-long-rental-discount --path examples/rental --inputs '{"d":7,"r":10001}'
-pnpm clt verify LAW-long-rental-discount --path examples/rental --inputs '{"d":8,"r":10001}'
+pnpm clt verify LAW-joint --path examples/lab
+pnpm clt verify LAW-separate --path examples/lab
 ```
 
-Look for `70007` and `360036/5` in the results. CLT keeps the second value as a fraction so you can see the exact amount before rounding.
-
-When you're finished, stop the example with
+The first gives `proven_in_model`. The second gives `counterexample`. For example, two requests for one unit each pass individual checks against a stock of one. A solver may return another witness. These checks write evidence in the local lab. The standalone experiments use the bundled definitions independently.
 
 ```sh
-pnpm clt stop --path examples/rental
+pnpm clt stop --path examples/lab
 ```
 
 ## Use CLT with your project
@@ -110,30 +124,30 @@ The System dashboard shows **Context token savings**: estimated tokens and perce
 
 ## CLI reference
 
-Run these commands from the CLT repository. Replace `examples/rental` to inspect another initialized project.
+Run these commands from the CLT repository. Replace `examples/lab` to inspect another initialized project.
 
 | Task | Command |
 | --- | --- |
-| Find records about pricing | `pnpm clt context "rental pricing" --path examples/rental --json` |
-| Check engine status | `pnpm clt status --path examples/rental` |
-| Validate records | `pnpm clt validate --path examples/rental` |
-| Review changes | `pnpm clt evolution list --path examples/rental` |
-| Rebuild the local index | `pnpm clt rebuild-index --path examples/rental` |
-| Diagnose setup problems | `pnpm clt doctor --path examples/rental` |
+| Find records about stock | `pnpm clt context "stock" --path examples/lab --json` |
+| Check engine status | `pnpm clt status --path examples/lab` |
+| Validate records | `pnpm clt validate --path examples/lab` |
+| Review changes | `pnpm clt evolution list --path examples/lab` |
+| Rebuild the local index | `pnpm clt rebuild-index --path examples/lab` |
+| Diagnose setup problems | `pnpm clt doctor --path examples/lab` |
 | List all commands | `pnpm clt --help` |
 
 ## Verification and limits
 
-- **Model checks** cover exact rational arithmetic, units, Boolean logic and linear integer or rational constraints. CLT checks that assumptions are satisfiable before attempting a proof. Nonlinear symbolic multiplication, concurrency and temporal models remain unsupported.
+- **Model checks** cover exact rational arithmetic, units, Boolean logic and linear integer or rational constraints. CLT checks that assumptions are satisfiable before attempting a proof. The SMT adapter excludes nonlinear symbolic multiplication, concurrency and temporal models. The lab also exposes exact synchronous state updates, explicit graph traversal and bounded integer maximization as library functions.
 - **Source analysis** follows TypeScript and JavaScript declarations, static imports and declared links. Dynamic dependencies can remain unknown. A proof applies only to the encoded model and assumptions. Use the [implementation test adapter](docs/IMPLEMENTATION_TESTS.md) to run separately reviewed tests against code.
 - **Change history** records automatic checkpoints without inferring authorship or intent. Changed enforced laws cannot be finalized until human approval is supported. Rollback previews changes. Restoring source requires a reviewed patch or Git.
 - **Local storage** keeps versioned records and a rebuildable SQLite index on your machine. CLT sends no telemetry. Knowledge packages work offline. Remote hosting and publication remain unavailable.
 
-See the [specifications](specifications/README.md) for the protocols and [validation report](docs/VALIDATION.md) for tested behavior and remaining gaps. The [white paper](CLT_White_Paper.docx) describes a research proposal. Scientific novelty and efficiency gains remain unproven.
+See the [specifications](specifications/README.md) for the protocols and [validation report](docs/VALIDATION.md) for tested behavior and remaining gaps. The [white paper v0.4](apps/landing/public/CLT_White_Paper.pdf) ([Word](CLT_White_Paper.docx)) describes a research proposal. Scientific novelty and efficiency gains remain unproven.
 
 ## Help build CLT
 
-Try the rental example, report a confusing diagnostic, improve accessibility or test an MCP client on your platform. Browse [open issues](https://github.com/goviral-ma/CLT/issues) and the [implementation tracker](docs/IMPLEMENTATION.md). For larger changes, open an issue first to discuss scope.
+Try the cross-domain lab, report a confusing diagnostic, improve accessibility or test an MCP client on your platform. Browse [open issues](https://github.com/goviral-ma/CLT/issues) and the [implementation tracker](docs/IMPLEMENTATION.md). For larger changes, open an issue first to discuss scope.
 
 Run `pnpm test` and `pnpm build` before submitting a change. Integration tests need local sockets and child processes. See the [contribution guide](CONTRIBUTING.md), [improvement tracker](docs/IMPROVEMENT_TRACKER.md) and [security reporting guide](SECURITY.md).
 

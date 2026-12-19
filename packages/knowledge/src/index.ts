@@ -192,3 +192,4 @@ export async function importKnowledgePackage(store: KnowledgeStore, value: unkno
   const completed = await store.putArtifact(JSON.stringify({...receipt,state:'completed',prepared_artifact:prepared.hash}));
   return {imported:preview.additions,skipped:preview.existing,manifest_hash:preview.manifest_hash,receipt_hash:completed.hash,pins:pkg.manifest.dependency_lock};
 }
+export { laboratoryModels, diffusion } from './models.js';

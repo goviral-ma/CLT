@@ -23,3 +23,4 @@ apps/vscode-extension/media/explorer/
 *.pem
 *.key
 /apps/landing/public/downloads/
+/examples/lab/.clt/

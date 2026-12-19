@@ -18,7 +18,7 @@ pnpm build
 4. Make a focused change. Add or update tests when behavior changes; documentation fixes should keep examples and links accurate.
 5. Open a pull request explaining the problem, resulting behavior, validation and any remaining limits. Link the related issue when there is one.
 
-Try `pnpm clt start examples/rental` to explore the local engine and UI. Desktop build instructions are in [docs/DESKTOP.md](docs/DESKTOP.md). Good starting areas include clearer guide examples, reproducible bug reports, accessibility improvements and testing desktop or MCP setup on your platform. See [README.md](README.md#help-build-clt) for contribution areas and [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for current gaps.
+Try `pnpm clt start examples/lab` to explore the local engine and UI. Desktop build instructions are in [docs/DESKTOP.md](docs/DESKTOP.md). Good starting areas include clearer guide examples, reproducible bug reports, accessibility improvements and testing desktop or MCP setup on your platform. See [README.md](README.md#help-build-clt) for contribution areas and [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for current gaps.
 
 ## Engineering expectations
 

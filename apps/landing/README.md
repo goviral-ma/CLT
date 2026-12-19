@@ -1,6 +1,6 @@
 # CLT landing page
 
-The page runs a three-cell heat diffusion calculation and a rental interval
+The page runs a three-cell heat diffusion calculation and a shared budget
 example in JavaScript. It never accesses a visitor’s project. Reproduce the
 one-step CLT checks from the repository root after installing dependencies:
 

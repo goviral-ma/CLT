@@ -15,3 +15,6 @@ export function simulate(..._inputs: unknown[]) {
 export function executeApprovedPlan(..._inputs: unknown[]) {
   return { result: 'unsupported' as const, backend: 'none', backend_version: '0.1.0', duration_ms: 0, assumptions: [], evidence: [], limitations: ['Effectful execution adapters and authorization are not implemented; no action was executed.'] };
 }
+export { maximizeFinite, reachability } from './finite.js';
+export { compareGuards } from './revision.js';
+export { traceSteps } from './trace.js';

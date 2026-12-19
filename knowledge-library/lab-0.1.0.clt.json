@@ -1,0 +1,1662 @@
+{
+  "manifest": {
+    "schema_version": "0.1",
+    "namespace": "clt.local",
+    "package_id": "lab",
+    "version": "0.1.0",
+    "content_hashes": {
+      "KNW-balance": "sha256:e45cddb32ce47362392fe3333f9915b2dfde8869d937f2351bf349f9d3b68dde",
+      "KNW-bounded": "sha256:579a750702709a4f11db21a696e9b28072271c92541a6537368f19fad5eb8b5b",
+      "KNW-energy": "sha256:f05289771fde86f75227446983648ea841a24012e100be29ee7eb83a0f9dfff8",
+      "KNW-failure": "sha256:c9f9ad32bae7bf5b6f5fe27098f0f8cf34d381e4241926cf3fbf7cbcca39c3c1",
+      "KNW-flow": "sha256:45f7cf9394593e2a8c3cee568dc4b865ce6da4e45dc019f8097b070523ac1854",
+      "KNW-guard": "sha256:a52c9895c513b56f67c66763c1b546059fefd0a0f39c64ee94f47933d30c0d17",
+      "KNW-joint": "sha256:428c9d25ea85ff35b670f98610288b9de4776ca60769edf405bf6b2eec000066",
+      "KNW-overshoot": "sha256:12f9ea7e6e6832822e8d13bf95332224c4172e8721592c7051c31112ad120a56",
+      "KNW-separate": "sha256:9fb3088991303ac950c6b5fe43334f8c2fd0268d4f6592ba069315ae0096c07a"
+    },
+    "dependency_lock": [
+      {
+        "id": "KNW-balance",
+        "revision": 1,
+        "hash": "sha256:e45cddb32ce47362392fe3333f9915b2dfde8869d937f2351bf349f9d3b68dde"
+      },
+      {
+        "id": "KNW-bounded",
+        "revision": 1,
+        "hash": "sha256:579a750702709a4f11db21a696e9b28072271c92541a6537368f19fad5eb8b5b"
+      },
+      {
+        "id": "KNW-energy",
+        "revision": 1,
+        "hash": "sha256:f05289771fde86f75227446983648ea841a24012e100be29ee7eb83a0f9dfff8"
+      },
+      {
+        "id": "KNW-failure",
+        "revision": 1,
+        "hash": "sha256:c9f9ad32bae7bf5b6f5fe27098f0f8cf34d381e4241926cf3fbf7cbcca39c3c1"
+      },
+      {
+        "id": "KNW-flow",
+        "revision": 1,
+        "hash": "sha256:45f7cf9394593e2a8c3cee568dc4b865ce6da4e45dc019f8097b070523ac1854"
+      },
+      {
+        "id": "KNW-guard",
+        "revision": 1,
+        "hash": "sha256:a52c9895c513b56f67c66763c1b546059fefd0a0f39c64ee94f47933d30c0d17"
+      },
+      {
+        "id": "KNW-joint",
+        "revision": 1,
+        "hash": "sha256:428c9d25ea85ff35b670f98610288b9de4776ca60769edf405bf6b2eec000066"
+      },
+      {
+        "id": "KNW-overshoot",
+        "revision": 1,
+        "hash": "sha256:12f9ea7e6e6832822e8d13bf95332224c4172e8721592c7051c31112ad120a56"
+      },
+      {
+        "id": "KNW-separate",
+        "revision": 1,
+        "hash": "sha256:9fb3088991303ac950c6b5fe43334f8c2fd0268d4f6592ba069315ae0096c07a"
+      }
+    ],
+    "license": "Apache-2.0",
+    "authors": [
+      "CLT contributors"
+    ],
+    "review_status": "unreviewed",
+    "visibility": "local",
+    "created_at": "2026-12-19T02:22:31.040Z"
+  },
+  "entries": [
+    {
+      "schema_version": "0.1",
+      "id": "KNW-balance",
+      "revision": 1,
+      "name": "A large diffusion step conserves the sum",
+      "provenance": {
+        "actor_type": "import",
+        "actor_id": "knowledge-package",
+        "created_at": "2026-12-19T02:22:30.550Z",
+        "source_refs": []
+      },
+      "dependencies": [],
+      "status": {
+        "origin": "agent_proposed",
+        "adoption": "proposed",
+        "evidence": "unverified",
+        "implementation_conformance": "unknown"
+      },
+      "kind": "knowledge",
+      "domain": [
+        "diffusion"
+      ],
+      "definitions": [
+        "A large diffusion step conserves the sum"
+      ],
+      "expression": {
+        "op": "eq",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "left"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/5"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "left"
+                          },
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "var",
+                        "name": "middle"
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Rational",
+                            "value": "3/5"
+                          },
+                          {
+                            "op": "sub",
+                            "args": [
+                              {
+                                "op": "var",
+                                "name": "left"
+                              },
+                              {
+                                "op": "var",
+                                "name": "middle"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/5"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          },
+                          {
+                            "op": "var",
+                            "name": "right"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "right"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/5"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          },
+                          {
+                            "op": "var",
+                            "name": "right"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "add",
+            "args": [
+              {
+                "op": "var",
+                "name": "left"
+              },
+              {
+                "op": "var",
+                "name": "middle"
+              },
+              {
+                "op": "var",
+                "name": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "variables": {
+        "left": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "middle": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "right": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "assumptions": [
+        "Equal heat capacities and insulated ends."
+      ],
+      "proof_refs": [],
+      "evidence_refs": [],
+      "examples": [
+        {
+          "left": 0,
+          "middle": 100,
+          "right": 0
+        }
+      ],
+      "applicability": [
+        "diffusion"
+      ],
+      "limitations": [
+        "One synchronous step with coefficient 3/5."
+      ],
+      "license": "Apache-2.0",
+      "version": "0.1.0",
+      "visibility": "local",
+      "source_provenance": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "KNW-bounded",
+      "revision": 1,
+      "name": "Temperature bounds at 3/10",
+      "provenance": {
+        "actor_type": "import",
+        "actor_id": "knowledge-package",
+        "created_at": "2026-12-19T02:22:30.572Z",
+        "source_refs": []
+      },
+      "dependencies": [],
+      "status": {
+        "origin": "agent_proposed",
+        "adoption": "proposed",
+        "evidence": "unverified",
+        "implementation_conformance": "unknown"
+      },
+      "kind": "knowledge",
+      "domain": [
+        "diffusion"
+      ],
+      "definitions": [
+        "Temperature bounds at 3/10"
+      ],
+      "expression": {
+        "op": "and",
+        "args": [
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "left"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/10"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "left"
+                          },
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "op": "le",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "left"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/10"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "left"
+                          },
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "var",
+                        "name": "middle"
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Rational",
+                            "value": "3/10"
+                          },
+                          {
+                            "op": "sub",
+                            "args": [
+                              {
+                                "op": "var",
+                                "name": "left"
+                              },
+                              {
+                                "op": "var",
+                                "name": "middle"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/10"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          },
+                          {
+                            "op": "var",
+                            "name": "right"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "op": "le",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "var",
+                        "name": "middle"
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Rational",
+                            "value": "3/10"
+                          },
+                          {
+                            "op": "sub",
+                            "args": [
+                              {
+                                "op": "var",
+                                "name": "left"
+                              },
+                              {
+                                "op": "var",
+                                "name": "middle"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/10"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          },
+                          {
+                            "op": "var",
+                            "name": "right"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "right"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/10"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          },
+                          {
+                            "op": "var",
+                            "name": "right"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "op": "le",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "right"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/10"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          },
+                          {
+                            "op": "var",
+                            "name": "right"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 100
+              }
+            ]
+          }
+        ]
+      },
+      "variables": {
+        "left": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "middle": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "right": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "assumptions": [
+        "Three equal cells exchange heat synchronously."
+      ],
+      "proof_refs": [],
+      "evidence_refs": [],
+      "examples": [
+        {
+          "left": 0,
+          "middle": 100,
+          "right": 0
+        }
+      ],
+      "applicability": [
+        "diffusion"
+      ],
+      "limitations": [
+        "One step only. The larger coefficient admits overshoot."
+      ],
+      "license": "Apache-2.0",
+      "version": "0.1.0",
+      "visibility": "local",
+      "source_provenance": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "KNW-energy",
+      "revision": 1,
+      "name": "Energy from constant power",
+      "provenance": {
+        "actor_type": "import",
+        "actor_id": "knowledge-package",
+        "created_at": "2026-12-19T02:22:30.535Z",
+        "source_refs": []
+      },
+      "dependencies": [],
+      "status": {
+        "origin": "agent_proposed",
+        "adoption": "proposed",
+        "evidence": "unverified",
+        "implementation_conformance": "unknown"
+      },
+      "kind": "knowledge",
+      "domain": [
+        "energy"
+      ],
+      "definitions": [
+        "Energy from constant power"
+      ],
+      "expression": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "var",
+            "name": "power"
+          },
+          {
+            "op": "var",
+            "name": "duration"
+          }
+        ]
+      },
+      "variables": {
+        "power": {
+          "type": "Int",
+          "unit": "J/s",
+          "minimum": 0
+        },
+        "duration": {
+          "type": "Int",
+          "unit": "s",
+          "minimum": 0
+        }
+      },
+      "assumptions": [
+        "Power is constant over the interval."
+      ],
+      "proof_refs": [],
+      "evidence_refs": [],
+      "examples": [
+        {
+          "power": 5,
+          "duration": 9
+        }
+      ],
+      "applicability": [
+        "energy"
+      ],
+      "limitations": [
+        "No losses or calibration model."
+      ],
+      "license": "Apache-2.0",
+      "version": "0.1.0",
+      "visibility": "local",
+      "source_provenance": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "KNW-failure",
+      "revision": 1,
+      "name": "Joint probability of independent failures",
+      "provenance": {
+        "actor_type": "import",
+        "actor_id": "knowledge-package",
+        "created_at": "2026-12-19T02:22:30.546Z",
+        "source_refs": []
+      },
+      "dependencies": [],
+      "status": {
+        "origin": "agent_proposed",
+        "adoption": "proposed",
+        "evidence": "unverified",
+        "implementation_conformance": "unknown"
+      },
+      "kind": "knowledge",
+      "domain": [
+        "reliability"
+      ],
+      "definitions": [
+        "Joint probability of independent failures"
+      ],
+      "expression": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "var",
+            "name": "p"
+          },
+          {
+            "op": "var",
+            "name": "q"
+          }
+        ]
+      },
+      "variables": {
+        "p": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "q": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "assumptions": [
+        "Independent events on the same horizon."
+      ],
+      "proof_refs": [],
+      "evidence_refs": [],
+      "examples": [
+        {
+          "p": "1/10",
+          "q": "1/5"
+        }
+      ],
+      "applicability": [
+        "reliability"
+      ],
+      "limitations": [
+        "Common causes invalidate the product."
+      ],
+      "license": "Apache-2.0",
+      "version": "0.1.0",
+      "visibility": "local",
+      "source_provenance": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "KNW-flow",
+      "revision": 1,
+      "name": "A feasible departure count preserves the queue",
+      "provenance": {
+        "actor_type": "import",
+        "actor_id": "knowledge-package",
+        "created_at": "2026-12-19T02:22:30.535Z",
+        "source_refs": []
+      },
+      "dependencies": [],
+      "status": {
+        "origin": "agent_proposed",
+        "adoption": "proposed",
+        "evidence": "unverified",
+        "implementation_conformance": "unknown"
+      },
+      "kind": "knowledge",
+      "domain": [
+        "transport"
+      ],
+      "definitions": [
+        "A feasible departure count preserves the queue"
+      ],
+      "expression": {
+        "op": "implies",
+        "args": [
+          {
+            "op": "le",
+            "args": [
+              {
+                "op": "var",
+                "name": "served"
+              },
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "waiting"
+                  },
+                  {
+                    "op": "var",
+                    "name": "arrivals"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "var",
+                        "name": "waiting"
+                      },
+                      {
+                        "op": "var",
+                        "name": "arrivals"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "var",
+                    "name": "served"
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 0,
+                "unit": "vehicle"
+              }
+            ]
+          }
+        ]
+      },
+      "variables": {
+        "waiting": {
+          "type": "Int",
+          "unit": "vehicle",
+          "minimum": 0
+        },
+        "arrivals": {
+          "type": "Int",
+          "unit": "vehicle",
+          "minimum": 0
+        },
+        "served": {
+          "type": "Int",
+          "unit": "vehicle",
+          "minimum": 0
+        }
+      },
+      "assumptions": [
+        "Arrivals can leave in the same period."
+      ],
+      "proof_refs": [],
+      "evidence_refs": [],
+      "examples": [
+        {
+          "waiting": 4,
+          "arrivals": 3,
+          "served": 6
+        }
+      ],
+      "applicability": [
+        "transport"
+      ],
+      "limitations": [
+        "Single junction without spillback."
+      ],
+      "license": "Apache-2.0",
+      "version": "0.1.0",
+      "visibility": "local",
+      "source_provenance": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "KNW-guard",
+      "revision": 1,
+      "name": "Revocation excludes access",
+      "provenance": {
+        "actor_type": "import",
+        "actor_id": "knowledge-package",
+        "created_at": "2026-12-19T02:22:30.528Z",
+        "source_refs": []
+      },
+      "dependencies": [],
+      "status": {
+        "origin": "agent_proposed",
+        "adoption": "proposed",
+        "evidence": "unverified",
+        "implementation_conformance": "unknown"
+      },
+      "kind": "knowledge",
+      "domain": [
+        "authorization"
+      ],
+      "definitions": [
+        "Revocation excludes access"
+      ],
+      "expression": {
+        "op": "implies",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {
+                "op": "var",
+                "name": "approved"
+              },
+              {
+                "op": "not",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "revoked"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "not",
+            "args": [
+              {
+                "op": "var",
+                "name": "revoked"
+              }
+            ]
+          }
+        ]
+      },
+      "variables": {
+        "approved": {
+          "type": "Bool"
+        },
+        "revoked": {
+          "type": "Bool"
+        }
+      },
+      "assumptions": [
+        "Both flags are read together."
+      ],
+      "proof_refs": [],
+      "evidence_refs": [],
+      "examples": [
+        {
+          "approved": true,
+          "revoked": true
+        }
+      ],
+      "applicability": [
+        "authorization"
+      ],
+      "limitations": [
+        "Does not authenticate the inputs."
+      ],
+      "license": "Apache-2.0",
+      "version": "0.1.0",
+      "visibility": "local",
+      "source_provenance": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "KNW-joint",
+      "revision": 1,
+      "name": "A joint budget preserves nonnegative stock",
+      "provenance": {
+        "actor_type": "import",
+        "actor_id": "knowledge-package",
+        "created_at": "2026-12-19T02:22:30.517Z",
+        "source_refs": []
+      },
+      "dependencies": [],
+      "status": {
+        "origin": "agent_proposed",
+        "adoption": "proposed",
+        "evidence": "unverified",
+        "implementation_conformance": "unknown"
+      },
+      "kind": "knowledge",
+      "domain": [
+        "inventory"
+      ],
+      "definitions": [
+        "A joint budget preserves nonnegative stock"
+      ],
+      "expression": {
+        "op": "implies",
+        "args": [
+          {
+            "op": "le",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "a"
+                  },
+                  {
+                    "op": "var",
+                    "name": "b"
+                  }
+                ]
+              },
+              {
+                "op": "var",
+                "name": "stock"
+              }
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "stock"
+                  },
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "var",
+                        "name": "a"
+                      },
+                      {
+                        "op": "var",
+                        "name": "b"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 0,
+                "unit": "item"
+              }
+            ]
+          }
+        ]
+      },
+      "variables": {
+        "stock": {
+          "type": "Int",
+          "unit": "item",
+          "minimum": 0
+        },
+        "a": {
+          "type": "Int",
+          "unit": "item",
+          "minimum": 0
+        },
+        "b": {
+          "type": "Int",
+          "unit": "item",
+          "minimum": 0
+        }
+      },
+      "assumptions": [
+        "Both amounts are committed against one snapshot."
+      ],
+      "proof_refs": [],
+      "evidence_refs": [],
+      "examples": [
+        {
+          "stock": 10,
+          "a": 7,
+          "b": 3
+        }
+      ],
+      "applicability": [
+        "inventory"
+      ],
+      "limitations": [
+        "Requires atomic enforcement in a real system."
+      ],
+      "license": "Apache-2.0",
+      "version": "0.1.0",
+      "visibility": "local",
+      "source_provenance": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "KNW-overshoot",
+      "revision": 1,
+      "name": "Temperature bounds at 3/5",
+      "provenance": {
+        "actor_type": "import",
+        "actor_id": "knowledge-package",
+        "created_at": "2026-12-19T02:22:30.608Z",
+        "source_refs": []
+      },
+      "dependencies": [],
+      "status": {
+        "origin": "agent_proposed",
+        "adoption": "proposed",
+        "evidence": "unverified",
+        "implementation_conformance": "unknown"
+      },
+      "kind": "knowledge",
+      "domain": [
+        "diffusion"
+      ],
+      "definitions": [
+        "Temperature bounds at 3/5"
+      ],
+      "expression": {
+        "op": "and",
+        "args": [
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "left"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/5"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "left"
+                          },
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "op": "le",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "left"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/5"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "left"
+                          },
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "var",
+                        "name": "middle"
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Rational",
+                            "value": "3/5"
+                          },
+                          {
+                            "op": "sub",
+                            "args": [
+                              {
+                                "op": "var",
+                                "name": "left"
+                              },
+                              {
+                                "op": "var",
+                                "name": "middle"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/5"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          },
+                          {
+                            "op": "var",
+                            "name": "right"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "op": "le",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "var",
+                        "name": "middle"
+                      },
+                      {
+                        "op": "mul",
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Rational",
+                            "value": "3/5"
+                          },
+                          {
+                            "op": "sub",
+                            "args": [
+                              {
+                                "op": "var",
+                                "name": "left"
+                              },
+                              {
+                                "op": "var",
+                                "name": "middle"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/5"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          },
+                          {
+                            "op": "var",
+                            "name": "right"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "right"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/5"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          },
+                          {
+                            "op": "var",
+                            "name": "right"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "op": "le",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "right"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "literal",
+                        "type": "Rational",
+                        "value": "3/5"
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "var",
+                            "name": "middle"
+                          },
+                          {
+                            "op": "var",
+                            "name": "right"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 100
+              }
+            ]
+          }
+        ]
+      },
+      "variables": {
+        "left": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "middle": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "right": {
+          "type": "Rational",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "assumptions": [
+        "Three equal cells exchange heat synchronously."
+      ],
+      "proof_refs": [],
+      "evidence_refs": [],
+      "examples": [
+        {
+          "left": 0,
+          "middle": 100,
+          "right": 0
+        }
+      ],
+      "applicability": [
+        "diffusion"
+      ],
+      "limitations": [
+        "One step only. The larger coefficient admits overshoot."
+      ],
+      "license": "Apache-2.0",
+      "version": "0.1.0",
+      "visibility": "local",
+      "source_provenance": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "KNW-separate",
+      "revision": 1,
+      "name": "Individual checks suffice for simultaneous withdrawals",
+      "provenance": {
+        "actor_type": "import",
+        "actor_id": "knowledge-package",
+        "created_at": "2026-12-19T02:22:30.482Z",
+        "source_refs": []
+      },
+      "dependencies": [],
+      "status": {
+        "origin": "agent_proposed",
+        "adoption": "proposed",
+        "evidence": "unverified",
+        "implementation_conformance": "unknown"
+      },
+      "kind": "knowledge",
+      "domain": [
+        "inventory"
+      ],
+      "definitions": [
+        "Individual checks suffice for simultaneous withdrawals"
+      ],
+      "expression": {
+        "op": "implies",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {
+                "op": "le",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "a"
+                  },
+                  {
+                    "op": "var",
+                    "name": "stock"
+                  }
+                ]
+              },
+              {
+                "op": "le",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "b"
+                  },
+                  {
+                    "op": "var",
+                    "name": "stock"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "var",
+                    "name": "stock"
+                  },
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "var",
+                        "name": "a"
+                      },
+                      {
+                        "op": "var",
+                        "name": "b"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": 0,
+                "unit": "item"
+              }
+            ]
+          }
+        ]
+      },
+      "variables": {
+        "stock": {
+          "type": "Int",
+          "unit": "item",
+          "minimum": 0
+        },
+        "a": {
+          "type": "Int",
+          "unit": "item",
+          "minimum": 0
+        },
+        "b": {
+          "type": "Int",
+          "unit": "item",
+          "minimum": 0
+        }
+      },
+      "assumptions": [
+        "Both withdrawals see the same initial stock."
+      ],
+      "proof_refs": [],
+      "evidence_refs": [],
+      "examples": [
+        {
+          "stock": 10,
+          "a": 7,
+          "b": 6
+        }
+      ],
+      "applicability": [
+        "inventory"
+      ],
+      "limitations": [
+        "Deliberately false when the withdrawals compete."
+      ],
+      "license": "Apache-2.0",
+      "version": "0.1.0",
+      "visibility": "local",
+      "source_provenance": []
+    }
+  ]
+}

@@ -59,23 +59,32 @@ for (let y = -770; y <= 770; y++) {
   }
 }
 
-const start = document.querySelector("#start");
-const format = (minutes) =>
-  Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0");
-function checkBooking() {
-  const minutes = start.valueAsNumber;
-  document.querySelector("#time").textContent =
-    format(minutes) + " – " + format(minutes + 120);
-  start.setAttribute("aria-valuetext", format(minutes));
-  document.querySelector("#bar").style.marginLeft = (minutes - 600) / 3 + "%";
-  document.querySelector("#rental .body").classList.toggle("conflict", minutes < 720);
+const budget = document.querySelector("#budget");
+function compareRules() {
+  const available = budget.valueAsNumber;
+  document.querySelector("#amount").textContent = available;
+  const cells = [];
+  let count = 0;
+  for (let b = 10; b >= 0; b--) {
+    for (let a = 0; a <= 10; a++) {
+      const cell = document.createElement("span");
+      if (a + b <= available) cell.className = "joint";
+      else if (Math.max(a,b) <= available) {
+        cell.className = "separate";
+        count++;
+      }
+      if (a === 7 && b === 6) cell.classList.add("marked");
+      cell.title = 'A = ' + a + ', B = ' + b;
+      cells.push(cell);
+    }
+  }
+  document.querySelector(".matrix").replaceChildren(...cells);
+  const outcome = available < 7 ? "Both reject" : available < 13 ? "Only separate checks allow" : "Both allow";
   document.querySelector("#result").textContent =
-    minutes < 720
-      ? "× Conflict · " + (720 - minutes) + " min overlap"
-      : "✓ Allowed · No overlap";
+    count + " of 121 pairs disagree. " + outcome + " (7, 6).";
 }
-start.addEventListener("input", checkBooking);
-checkBooking();
+budget.addEventListener("input", compareRules);
+compareRules();
 
 const copy = document.querySelector("#copy");
 copy.onclick = async () => {

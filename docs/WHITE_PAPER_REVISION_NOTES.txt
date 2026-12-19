@@ -1,3 +1,21 @@
+CLT WHITE PAPER REVISION 0.4
+19 December 2026
+
+Sections 9.1–9.2 describe typed obligations, explicit graph search, finite
+maximization and synchronous traces. Section 11.3 derives the safety transfer
+criterion and applies it to stock and authorization. Sections 15.1–15.2
+derive the sharp three-cell diffusion bound and compare executable models
+from energy, reliability, production, transport, networks and protocols.
+Sections 17 and 20 distinguish prior work, regression checks and the paired
+evaluation protocol. No comparative outcomes or novelty claims are inferred.
+
+The editable document is CLT_White_Paper.docx. Render it to PDF for
+apps/landing/public/CLT_White_Paper.pdf whenever the published version changes.
+The lab, reproduction commands and limits are documented in docs/RESEARCH.md.
+
+Original version 0.3 SHA-256
+84b80bdb8d5a89587cf04a93d732b4694cc9df214e4ebe1cbf3e21c528d1a879
+
 CLT WHITE PAPER REVISION 0.3
 2 December 2026
 
